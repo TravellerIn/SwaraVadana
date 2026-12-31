@@ -9,9 +9,9 @@ export default {
         mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
       },
       colors: {
-        ink: '#1C1917',
-        cream: '#FAF6F0',
-        sand: '#F2EAE0',
+        ink: '#0F172A',
+        cream: '#F6FBFB',
+        sand: '#E6F3F2',
         saffron: {
           50: '#F0FDFA',
           100: '#CCFBF1',
@@ -23,10 +23,10 @@ export default {
           700: '#115E59',
         },
         bamboo: {
-          100: '#EFE3CB',
-          300: '#D4B47C',
-          500: '#A67C3D',
-          700: '#6E4E22',
+          100: '#CCFBF1',
+          300: '#99F6E4',
+          500: '#14B8A6',
+          700: '#0F766E',
         },
         jade: {
           50: '#ECFDF5',

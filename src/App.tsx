@@ -689,23 +689,23 @@ export function App() {
                     type="button"
                     disabled={!isUnlocked}
                     onClick={() => handleSelectLevel(lvl.id)}
-                    className={`flex w-full items-start gap-3 rounded-xl border p-3 text-left transition ${
+                    className={`flex w-full items-start gap-3 rounded-2xl border p-3 text-left transition-all ${
                       isSelected
-                        ? 'border-saffron-400 bg-saffron-50/90 shadow-sm'
+                        ? 'border-teal-500 bg-teal-50/90 shadow-sm ring-1 ring-teal-300/60'
                         : isUnlocked
-                          ? 'border-sand bg-cream/60 hover:border-bamboo-300 hover:bg-white'
-                          : 'cursor-not-allowed border-sand/60 bg-sand/30 opacity-65'
+                          ? 'border-teal-200/70 bg-white hover:-translate-y-0.5 hover:border-teal-400 hover:shadow-sm'
+                          : 'cursor-not-allowed border-slate-200/70 bg-slate-50/80 opacity-80'
                     }`}
                   >
                     <div
                       className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
                         isCompleted
-                          ? 'bg-jade-500 text-white'
+                          ? 'bg-emerald-500 text-white shadow-sm'
                           : isSelected
-                            ? 'bg-saffron-500 text-white'
+                            ? 'bg-teal-600 text-white shadow-sm'
                             : isUnlocked
-                              ? 'bg-bamboo-100 text-bamboo-700'
-                              : 'bg-stone-200 text-stone-500'
+                              ? 'bg-gradient-to-br from-teal-500 to-cyan-500 text-white shadow-sm'
+                              : 'bg-slate-200/80 text-slate-500'
                       }`}
                     >
                       {isCompleted ? (
