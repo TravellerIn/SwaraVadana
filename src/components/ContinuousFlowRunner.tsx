@@ -16,7 +16,7 @@ interface ContinuousFlowRunnerProps {
   reading: PitchReading | null;
   micError: string | null;
   onToggleListen: () => void;
-  onComplete: (accuracy: number, elapsedSec: number) => void;
+  onComplete: (accuracy: number, elapsedSec: number, reps: number) => void;
   completedBestAccuracy?: number;
   unlockedLevelTitle?: string | null;
 }
@@ -37,6 +37,8 @@ export function ContinuousFlowRunner({
 }: ContinuousFlowRunnerProps) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [completedIndices, setCompletedIndices] = useState<number[]>([]);
+  const [targetReps, setTargetReps] = useState<1 | 2 | 4>(1);
+  const [completedReps, setCompletedReps] = useState(0);
   const [holdProgress, setHoldProgress] = useState(0);
   const [finished, setFinished] = useState(false);
   const [startedAt, setStartedAt] = useState<number | null>(null);
@@ -75,6 +77,7 @@ export function ContinuousFlowRunner({
     stopPlayAlong();
     setCurrentIndex(0);
     setCompletedIndices([]);
+    setCompletedReps(0);
     setHoldProgress(0);
     setFinished(false);
     setStartedAt(null);
@@ -139,12 +142,22 @@ export function ContinuousFlowRunner({
 
         const nextIndex = currentIndex + 1;
         if (nextIndex >= exercise.sequence.length) {
-          const totalSec = startedAt ? Math.max(1, (Date.now() - startedAt) / 1000) : 1;
-          const totalTicks = inTuneTicks + offNoteTicks + 1;
-          const acc = Math.max(65, Math.min(100, (inTuneTicks / Math.max(1, totalTicks)) * 100));
-          setElapsedSec(Number(totalSec.toFixed(1)));
-          setFinished(true);
-          onComplete(acc, Number(totalSec.toFixed(1)));
+          const nextReps = completedReps + 1;
+          if (nextReps >= targetReps) {
+            const totalSec = startedAt ? Math.max(1, (Date.now() - startedAt) / 1000) : 1;
+            const totalTicks = inTuneTicks + offNoteTicks + 1;
+            const acc = Math.max(65, Math.min(100, (inTuneTicks / Math.max(1, totalTicks)) * 100));
+            setCompletedReps(nextReps);
+            setElapsedSec(Number(totalSec.toFixed(1)));
+            setFinished(true);
+            onComplete(acc, Number(totalSec.toFixed(1)), targetReps);
+          } else {
+            // Advance seamlessly into the next repetition round!
+            setCompletedReps(nextReps);
+            setCurrentIndex(0);
+            setCompletedIndices([]);
+            cooldownUntilRef.current = now + 420;
+          }
         } else {
           setCurrentIndex(nextIndex);
         }
@@ -166,6 +179,8 @@ export function ContinuousFlowRunner({
     toleranceCents,
     holdDurationMs,
     currentIndex,
+    completedReps,
+    targetReps,
     exercise.sequence.length,
     startedAt,
     inTuneTicks,
@@ -177,6 +192,7 @@ export function ContinuousFlowRunner({
     stopPlayAlong();
     setCurrentIndex(0);
     setCompletedIndices([]);
+    setCompletedReps(0);
     setHoldProgress(0);
     setFinished(false);
     setStartedAt(null);
@@ -193,10 +209,18 @@ export function ContinuousFlowRunner({
     setHoldProgress(0);
     setCompletedIndices((prev) => (prev.includes(currentIndex) ? prev : [...prev, currentIndex]));
     if (currentIndex + 1 >= exercise.sequence.length) {
-      const totalSec = startedAt ? Math.max(1, (Date.now() - startedAt) / 1000) : 1;
-      setElapsedSec(Number(totalSec.toFixed(1)));
-      setFinished(true);
-      onComplete(80, Number(totalSec.toFixed(1)));
+      const nextReps = completedReps + 1;
+      if (nextReps >= targetReps) {
+        const totalSec = startedAt ? Math.max(1, (Date.now() - startedAt) / 1000) : 1;
+        setCompletedReps(nextReps);
+        setElapsedSec(Number(totalSec.toFixed(1)));
+        setFinished(true);
+        onComplete(80, Number(totalSec.toFixed(1)), targetReps);
+      } else {
+        setCompletedReps(nextReps);
+        setCurrentIndex(0);
+        setCompletedIndices([]);
+      }
     } else {
       setCurrentIndex(currentIndex + 1);
     }
@@ -321,7 +345,35 @@ export function ContinuousFlowRunner({
           </button>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+          {/* Repetition Rounds Selector: 1x | 2x | 4x */}
+          <div
+            className="flex items-center gap-1 rounded-full bg-sand p-0.5 text-[11px] font-semibold"
+            role="group"
+            aria-label="Repetition rounds"
+          >
+            {([1, 2, 4] as const).map((rep) => (
+              <button
+                key={rep}
+                type="button"
+                onClick={() => {
+                  setTargetReps(rep);
+                  setCompletedReps(0);
+                  setCurrentIndex(0);
+                  setCompletedIndices([]);
+                  setFinished(false);
+                }}
+                className={`rounded-full px-2.5 py-1 transition ${
+                  targetReps === rep
+                    ? 'bg-ink text-cream shadow-sm'
+                    : 'text-stone-600 hover:text-ink'
+                }`}
+              >
+                {rep}×
+              </button>
+            ))}
+          </div>
+
           <span className="text-xs font-medium text-stone-500">Tempo</span>
           <input
             type="range"
@@ -377,6 +429,36 @@ export function ContinuousFlowRunner({
           );
         })}
       </div>
+
+      {/* Repetition Circles (GoSurila-style calm muscle-memory tracking) */}
+      {targetReps > 1 && (
+        <div className="flex items-center justify-center gap-3">
+          <span className="text-xs font-medium text-stone-500">Rounds:</span>
+          <div className="flex items-center gap-2">
+            {Array.from({ length: targetReps }).map((_, i) => {
+              const done = i < completedReps || finished;
+              const active = !finished && i === completedReps;
+              return (
+                <div
+                  key={i}
+                  className={`flex h-9 w-9 items-center justify-center rounded-full border-2 text-xs font-semibold transition ${
+                    done
+                      ? 'border-jade-500 bg-jade-500 text-white'
+                      : active
+                        ? 'border-saffron-500 bg-saffron-50 text-saffron-700 ring-2 ring-saffron-200'
+                        : 'border-stone-200 bg-white text-stone-400'
+                  }`}
+                >
+                  {done ? '✓' : i + 1}
+                </div>
+              );
+            })}
+          </div>
+          <span className="font-mono text-xs text-stone-500">
+            {Math.min(completedReps + (finished ? 0 : 1), targetReps)}/{targetReps}
+          </span>
+        </div>
+      )}
 
       {/* Completion banner */}
       {finished ? (

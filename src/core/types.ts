@@ -118,6 +118,17 @@ export interface FlowTestRecord {
   attempts: number;
 }
 
+export interface PracticeTake {
+  id: string;
+  levelId: string;
+  exerciseId: string;
+  exerciseTitle: string;
+  accuracy: number;
+  timeSec: number;
+  reps: number;
+  completedAt: string;
+}
+
 export interface ProgressState {
   version: number;
   updatedAt: string;
@@ -138,6 +149,8 @@ export interface ProgressState {
   /** Active practice session seconds tracked today (for the 15-min daily goal ring) */
   practiceSecondsToday?: number;
   practiceDate?: string | null;
+  /** Chronological log of completed exercise takes (most recent first) */
+  historyTakes?: PracticeTake[];
 }
 
 export interface PitchReading {

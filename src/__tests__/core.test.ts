@@ -77,7 +77,7 @@ describe('Pitch detector', () => {
 });
 
 describe('Step-by-step Foundation Path & level unlocking', () => {
-  it('unlocks Ga -> Re -> Sa -> Sa-Pa -> Full Saptak sequentially', () => {
+  it('unlocks Ga -> Re -> Sa -> Sa-Pa -> Upper -> Bridges -> Octave -> Full Range sequentially', () => {
     let state = createInitialProgress();
     expect(state.unlockedLevels).toEqual([BANSURI_CURRICULUM[0].id]);
     expect(BANSURI_CURRICULUM[0].id).toBe('level-0a-ga');
@@ -94,7 +94,21 @@ describe('Step-by-step Foundation Path & level unlocking', () => {
     expect(res.unlockedNewLevelId).toBe('level-1-basics');
 
     res = recordExerciseCompletion(res.progress, 'level-1-basics', 'l1-flow-test', 94, 12.4);
+    expect(res.unlockedNewLevelId).toBe('level-0d-upper-topdown');
+
+    res = recordExerciseCompletion(res.progress, 'level-0d-upper-topdown', 'l0d-sndp-flow', 91, 10);
+    expect(res.unlockedNewLevelId).toBe('level-0e-bridges');
+
+    res = recordExerciseCompletion(res.progress, 'level-0e-bridges', 'l0e-bridge-flow', 90, 11);
     expect(res.unlockedNewLevelId).toBe('level-2-saptak');
+
+    res = recordExerciseCompletion(res.progress, 'level-2-saptak', 'l2-flow-test', 92, 16);
+    expect(res.unlockedNewLevelId).toBe('level-0f-full-range');
+
+    res = recordExerciseCompletion(res.progress, 'level-0f-full-range', 'l0f-full-sweep', 93, 22, 2);
+    expect(res.unlockedNewLevelId).toBe('level-3-alankars');
+    expect(res.progress.historyTakes?.[0].reps).toBe(2);
+    expect(res.progress.historyTakes?.length).toBeGreaterThan(5);
   });
 
   it('requires all 3 core alankar flow tests to unlock Raag Bhupali', () => {
@@ -104,7 +118,10 @@ describe('Step-by-step Foundation Path & level unlocking', () => {
     state = recordExerciseCompletion(state, 'level-0b-re', 'l0b-rgr', 90, 5).progress;
     state = recordExerciseCompletion(state, 'level-0c-sa', 'l0c-first-tune', 90, 10).progress;
     state = recordExerciseCompletion(state, 'level-1-basics', 'l1-flow-test', 90, 10).progress;
+    state = recordExerciseCompletion(state, 'level-0d-upper-topdown', 'l0d-sndp-flow', 90, 10).progress;
+    state = recordExerciseCompletion(state, 'level-0e-bridges', 'l0e-bridge-flow', 90, 10).progress;
     state = recordExerciseCompletion(state, 'level-2-saptak', 'l2-flow-test', 90, 15).progress;
+    state = recordExerciseCompletion(state, 'level-0f-full-range', 'l0f-full-sweep', 90, 20).progress;
 
     let res = recordExerciseCompletion(state, 'level-3-alankars', 'l3-alankar-1-flow', 90, 20);
     expect(res.unlockedNewLevelId).toBeNull();

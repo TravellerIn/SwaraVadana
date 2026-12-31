@@ -1,4 +1,4 @@
-import { AppSettings, FlowTestRecord, ProgressState } from '../core/types';
+import { AppSettings, FlowTestRecord, PracticeTake, ProgressState } from '../core/types';
 import { BANSURI_CURRICULUM } from '../instruments/bansuri/curriculum';
 import { DEFAULT_SCALE_ID } from '../instruments/bansuri/scales';
 
@@ -31,6 +31,7 @@ export function createInitialProgress(): ProgressState {
     totalSteadySeconds: 0,
     practiceSecondsToday: 0,
     practiceDate: null,
+    historyTakes: [],
   };
 }
 
@@ -124,14 +125,17 @@ export function recordExerciseCompletion(
   levelId: string,
   exerciseId: string,
   accuracy: number,
-  timeSec: number
+  timeSec: number,
+  reps = 1
 ): { progress: ProgressState; unlockedNewLevelId: string | null } {
   const streak = updateStreak(prev);
   const existing = prev.completedExercises[exerciseId];
+  const roundedAcc = Math.round(accuracy);
+  const nowIso = new Date().toISOString();
   const record: FlowTestRecord = {
-    bestAccuracy: Math.max(existing?.bestAccuracy ?? 0, Math.round(accuracy)),
+    bestAccuracy: Math.max(existing?.bestAccuracy ?? 0, roundedAcc),
     bestTimeSec: existing ? Math.min(existing.bestTimeSec, timeSec) : timeSec,
-    completedAt: new Date().toISOString(),
+    completedAt: nowIso,
     attempts: (existing?.attempts ?? 0) + 1,
   };
 
@@ -142,10 +146,14 @@ export function recordExerciseCompletion(
 
   const unlockedLevels = new Set(prev.unlockedLevels);
   let unlockedNewLevelId: string | null = null;
+  let exerciseTitle = exerciseId;
 
   const levelIdx = BANSURI_CURRICULUM.findIndex((l) => l.id === levelId);
   if (levelIdx >= 0) {
     const level = BANSURI_CURRICULUM[levelIdx];
+    const ex = level.exercises.find((e) => e.id === exerciseId);
+    if (ex) exerciseTitle = ex.title;
+
     const required = level.exercises.filter((e) => e.requiredForUnlock);
     const allRequiredDone =
       required.length > 0 && required.every((e) => Boolean(completedExercises[e.id]));
@@ -156,12 +164,26 @@ export function recordExerciseCompletion(
     }
   }
 
+  const newTake: PracticeTake = {
+    id: `${exerciseId}-${Date.now()}`,
+    levelId,
+    exerciseId,
+    exerciseTitle,
+    accuracy: roundedAcc,
+    timeSec: Number(timeSec.toFixed(1)),
+    reps,
+    completedAt: nowIso,
+  };
+
+  const historyTakes = [newTake, ...(prev.historyTakes ?? [])].slice(0, 100);
+
   const next: ProgressState = {
     ...prev,
     ...streak,
-    updatedAt: new Date().toISOString(),
+    updatedAt: nowIso,
     completedExercises,
     unlockedLevels: Array.from(unlockedLevels),
+    historyTakes,
   };
 
   saveProgress(next);

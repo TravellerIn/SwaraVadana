@@ -8,6 +8,7 @@ import {
   Flame,
   Gauge,
   GraduationCap,
+  History,
   Lock,
   Music,
   Radio,
@@ -21,6 +22,7 @@ import { tanpura } from './audio/tanpura';
 import { BansuriDiagram } from './components/BansuriDiagram';
 import { ContinuousFlowRunner } from './components/ContinuousFlowRunner';
 import { DigitalBansuriView } from './components/DigitalBansuriView';
+import { HistoryView } from './components/HistoryView';
 import { PitchMeter } from './components/PitchMeter';
 import { SettingsDrawer } from './components/SettingsDrawer';
 import { SwarClarityView } from './components/SwarClarityView';
@@ -47,7 +49,7 @@ import {
   saveSettings,
 } from './storage/localStore';
 
-type ViewMode = 'today' | 'lessons' | 'clarity' | 'taal' | 'sandbox' | 'tuner';
+type ViewMode = 'today' | 'lessons' | 'clarity' | 'taal' | 'sandbox' | 'tuner' | 'history';
 type PathGroup = 'basics' | 'alankar' | 'raga';
 type TabId = 'intro' | 'notes' | 'flow';
 
@@ -231,14 +233,15 @@ export function App() {
   }, [activeTab, listening, reading, selectedSwaraId, toleranceCents, settings.holdDurationMs]);
 
   const handleFlowComplete = useCallback(
-    (accuracy: number, elapsedSec: number) => {
+    (accuracy: number, elapsedSec: number, reps = 1) => {
       setProgress((prev) => {
         const result = recordExerciseCompletion(
           prev,
           currentLevel.id,
           currentExercise.id,
           accuracy,
-          elapsedSec
+          elapsedSec,
+          reps
         );
         if (result.unlockedNewLevelId) {
           const unlockedLvl = getLevelById(result.unlockedNewLevelId);
@@ -327,6 +330,7 @@ export function App() {
                 { id: 'taal' as ViewMode, label: 'Taal & Drone', icon: CircleDot },
                 { id: 'sandbox' as ViewMode, label: 'Bansuri', icon: Music },
                 { id: 'tuner' as ViewMode, label: 'Tuner', icon: Gauge },
+                { id: 'history' as ViewMode, label: 'History', icon: History },
               ].map((nav) => {
                 const Icon = nav.icon;
                 const active = viewMode === nav.id;
@@ -487,6 +491,10 @@ export function App() {
             scriptMode={settings.scriptMode}
             scaleLabel={effectiveScaleLabel}
           />
+        </main>
+      ) : viewMode === 'history' ? (
+        <main className="mx-auto max-w-4xl px-4 py-6 sm:px-6">
+          <HistoryView progress={progress} />
         </main>
       ) : viewMode === 'tuner' ? (
         <main className="mx-auto max-w-4xl px-4 py-6 sm:px-6">
