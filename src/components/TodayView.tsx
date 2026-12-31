@@ -232,7 +232,16 @@ export function TodayView({
             </span>
           </div>
         </div>
-        <div className="rounded-2xl border border-stone-200/70 bg-white/90 p-4 shadow-sm">
+        <button
+          type="button"
+          onClick={() => {
+            document
+              .getElementById('milestones-section')
+              ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }}
+          className="rounded-2xl border border-stone-200/70 bg-white/90 p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-400 hover:shadow-md"
+          title="View your badges and milestones"
+        >
           <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
             Badges
           </div>
@@ -240,9 +249,9 @@ export function TodayView({
             <span className="text-2xl font-extrabold text-slate-900">
               {badges.filter((b) => b.unlocked).length}
             </span>
-            <span className="text-xs font-semibold text-emerald-600">earned</span>
+            <span className="text-xs font-semibold text-emerald-600">view →</span>
           </div>
-        </div>
+        </button>
       </div>
 
       {/* Modern Feature Bento Cards */}
@@ -306,7 +315,10 @@ export function TodayView({
       </div>
 
       {/* Achievements & Progress Strip */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-stone-200/70 bg-white/90 p-5 shadow-sm">
+      <div
+        id="milestones-section"
+        className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-stone-200/70 bg-white/90 p-5 shadow-sm"
+      >
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-500 text-white shadow-sm">
             <Trophy className="h-5 w-5" />

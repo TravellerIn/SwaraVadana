@@ -75,6 +75,15 @@ export function loadProgress(): ProgressState {
           : [BANSURI_CURRICULUM[0].id],
       streakDays: typeof parsed.streakDays === 'number' ? parsed.streakDays : 0,
       lastPracticeDate: parsed.lastPracticeDate ?? null,
+      steadySecondsToday:
+        typeof parsed.steadySecondsToday === 'number' ? parsed.steadySecondsToday : 0,
+      steadyDate: parsed.steadyDate ?? null,
+      totalSteadySeconds:
+        typeof parsed.totalSteadySeconds === 'number' ? parsed.totalSteadySeconds : 0,
+      practiceSecondsToday:
+        typeof parsed.practiceSecondsToday === 'number' ? parsed.practiceSecondsToday : 0,
+      practiceDate: parsed.practiceDate ?? null,
+      historyTakes: Array.isArray(parsed.historyTakes) ? parsed.historyTakes : [],
     };
   } catch {
     return createInitialProgress();

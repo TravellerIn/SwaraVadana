@@ -10,7 +10,11 @@ import { BANSURI_CURRICULUM } from '../instruments/bansuri/curriculum';
 import { BANSURI_SCALES } from '../instruments/bansuri/scales';
 import {
   createInitialProgress,
+  loadProgress,
   recordExerciseCompletion,
+  recordPracticeSeconds,
+  recordSteadySeconds,
+  saveProgress,
 } from '../storage/localStore';
 
 function makeSineBuffer(freqHz: number, sampleRate = 44100, length = 4096): Float32Array {
@@ -146,5 +150,40 @@ describe('Step-by-step Foundation Path & level unlocking', () => {
         ex.sequence.forEach((id) => expect(validIds.has(id)).toBe(true));
       });
     });
+  });
+
+  it('preserves historyTakes, steadySeconds, and practiceSeconds across reload', () => {
+    const store: Record<string, string> = {};
+    const mockStorage = {
+      getItem: (k: string) => store[k] ?? null,
+      setItem: (k: string, v: string) => {
+        store[k] = v;
+      },
+      removeItem: (k: string) => {
+        delete store[k];
+      },
+      clear: () => {},
+      key: () => null,
+      length: 0,
+    };
+    const prev = (globalThis as unknown as { localStorage?: Storage }).localStorage;
+    (globalThis as unknown as { localStorage: Storage }).localStorage = mockStorage as Storage;
+
+    try {
+      let state = createInitialProgress();
+      state = recordExerciseCompletion(state, 'level-0a-ga', 'l0a-play-ga', 96, 8.5, 4).progress;
+      state = recordSteadySeconds(state, 12.5);
+      state = recordPracticeSeconds(state, 45);
+      saveProgress(state);
+
+      const reloaded = loadProgress();
+      expect(reloaded.historyTakes?.length).toBe(1);
+      expect(reloaded.historyTakes?.[0].exerciseTitle).toBe('Play Steady Ga');
+      expect(reloaded.steadySecondsToday).toBe(12.5);
+      expect(reloaded.totalSteadySeconds).toBe(12.5);
+      expect(reloaded.practiceSecondsToday).toBe(45);
+    } finally {
+      (globalThis as unknown as { localStorage?: Storage }).localStorage = prev;
+    }
   });
 });
