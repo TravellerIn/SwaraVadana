@@ -36,9 +36,10 @@ export function ContinuousFlowRunner({
   completedBestAccuracy,
   unlockedLevelTitle,
 }: ContinuousFlowRunnerProps) {
+  const defaultReps: 1 | 2 | 4 = exercise.sequence.length <= 5 ? 4 : 1;
   const [currentIndex, setCurrentIndex] = useState(0);
   const [completedIndices, setCompletedIndices] = useState<number[]>([]);
-  const [targetReps, setTargetReps] = useState<1 | 2 | 4>(1);
+  const [targetReps, setTargetReps] = useState<1 | 2 | 4>(defaultReps);
   const [completedReps, setCompletedReps] = useState(0);
   const [displayMode, setDisplayMode] = useState<'roll' | 'strip'>('roll');
   const [holdProgress, setHoldProgress] = useState(0);
@@ -79,6 +80,7 @@ export function ContinuousFlowRunner({
     stopPlayAlong();
     setCurrentIndex(0);
     setCompletedIndices([]);
+    setTargetReps(exercise.sequence.length <= 5 ? 4 : 1);
     setCompletedReps(0);
     setHoldProgress(0);
     setFinished(false);
@@ -482,23 +484,22 @@ export function ContinuousFlowRunner({
         </div>
       )}
 
-      {/* Repetition Circles (GoSurila-style calm muscle-memory tracking) */}
+      {/* Repetition Circles (calm muscle-memory tracking) */}
       {targetReps > 1 && (
-        <div className="flex items-center justify-center gap-3">
-          <span className="text-xs font-medium text-stone-500">Rounds:</span>
-          <div className="flex items-center gap-2">
+        <div className="flex flex-col items-center justify-center gap-1.5 py-1">
+          <div className="flex items-center gap-2.5">
             {Array.from({ length: targetReps }).map((_, i) => {
               const done = i < completedReps || finished;
               const active = !finished && i === completedReps;
               return (
                 <div
                   key={i}
-                  className={`flex h-9 w-9 items-center justify-center rounded-full border-2 text-xs font-semibold transition ${
+                  className={`flex h-10 w-10 items-center justify-center rounded-full border-2 text-sm font-bold transition-all ${
                     done
-                      ? 'border-jade-500 bg-jade-500 text-white'
+                      ? 'border-emerald-600 bg-emerald-600 text-white shadow-sm'
                       : active
-                        ? 'border-saffron-500 bg-saffron-50 text-saffron-700 ring-2 ring-saffron-200'
-                        : 'border-stone-200 bg-white text-stone-400'
+                        ? 'border-amber-500 bg-amber-50 text-amber-700 ring-2 ring-amber-200'
+                        : 'border-slate-200 bg-white text-slate-400'
                   }`}
                 >
                   {done ? '✓' : i + 1}
@@ -506,9 +507,16 @@ export function ContinuousFlowRunner({
               );
             })}
           </div>
-          <span className="font-mono text-xs text-stone-500">
-            {Math.min(completedReps + (finished ? 0 : 1), targetReps)}/{targetReps}
-          </span>
+          {!finished && (
+            <p className="text-xs font-medium text-slate-500">
+              {targetReps - completedReps === 1
+                ? '1 more time through'
+                : `${targetReps - completedReps} more times through`}
+              {listening && targetSwaraId
+                ? ` · Listening for ${formatSwaraLabel(targetSwaraId, scriptMode, saHz)} whenever you are ready`
+                : ''}
+            </p>
+          )}
         </div>
       )}
 
