@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { MicPitchEngine } from './audio/pitchDetector';
 import { tanpura } from './audio/tanpura';
+import { FEATURES } from './config/features';
 import { BansuriDiagram } from './components/BansuriDiagram';
 import { ContinuousFlowRunner } from './components/ContinuousFlowRunner';
 import { DigitalBansuriView } from './components/DigitalBansuriView';
@@ -361,18 +362,22 @@ export function App() {
                 <h1 className="font-display text-lg font-semibold tracking-tight text-ink sm:text-xl">
                   SwaraVadana
                 </h1>
-                <button
-                  type="button"
-                  onClick={() =>
-                    handleUpdateSettings({
-                      instrument: settings.instrument === 'bansuri' ? 'guitar' : 'bansuri',
-                    })
-                  }
-                  className="hidden rounded-full border border-bamboo-300/60 bg-white/80 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-bamboo-700 transition hover:border-saffron-400 hover:bg-saffron-50 hover:text-saffron-700 sm:inline-block"
-                  title="Switch between Bansuri and Guitar Preview"
-                >
-                  {settings.instrument === 'guitar' ? 'Guitar · Switch to Bansuri' : 'Bansuri · Try Guitar'}
-                </button>
+                {FEATURES.guitarEnabled && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      handleUpdateSettings({
+                        instrument: settings.instrument === 'bansuri' ? 'guitar' : 'bansuri',
+                      })
+                    }
+                    className="hidden rounded-full border border-bamboo-300/60 bg-white/80 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-bamboo-700 transition hover:border-saffron-400 hover:bg-saffron-50 hover:text-saffron-700 sm:inline-block"
+                    title="Switch between Bansuri and Guitar Preview"
+                  >
+                    {settings.instrument === 'guitar'
+                      ? 'Guitar · Switch to Bansuri'
+                      : 'Bansuri · Try Guitar'}
+                  </button>
+                )}
               </div>
             </div>
 
@@ -489,7 +494,7 @@ export function App() {
           </div>
 
           {/* Second row: Sleek floating navigation rail (Bansuri mode) */}
-          {settings.instrument === 'bansuri' && (
+          {(!FEATURES.guitarEnabled || settings.instrument === 'bansuri') && (
             <nav className="strip-scroll flex items-center gap-1 overflow-x-auto pb-0.5">
               <div className="inline-flex items-center gap-0.5 rounded-full border border-stone-200/70 bg-white/75 p-1 shadow-sm">
                 {[
@@ -527,7 +532,7 @@ export function App() {
       </header>
 
       {/* Main Content Layout */}
-      {settings.instrument === 'guitar' ? (
+      {FEATURES.guitarEnabled && settings.instrument === 'guitar' ? (
         <main className="mx-auto max-w-5xl px-4 py-6 sm:px-6">
           <GuitarStudioView
             listening={listening}
