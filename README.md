@@ -60,6 +60,7 @@
 
 ## Upcoming Plans (Roadmap)
 
+- [ ] **Ear-Only Mode** — hide the Hz/cents meter so learners train strictly by ear against the Tanpura/Surpeti drone (suggested by the r/Bansuri community!)
 - [ ] **Native Mobile App (Android APK / Play Store)** — package with the existing [capacitor.config.ts](capacitor.config.ts) *(WIP)*
 - [ ] **Real Hand & Embouchure GIFs / Videos** — drop clips into `public/media/bansuri/` and enable in `src/instruments/bansuri/media.ts`
 - [ ] **More Songs & Raga Compositions** — add *Bada/Chhota Khayal* style compositions in Teentaal & Jhaptaal
