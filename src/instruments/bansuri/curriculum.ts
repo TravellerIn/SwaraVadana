@@ -2,13 +2,118 @@ import { LessonLevel } from '../../core/types';
 
 export const BANSURI_CURRICULUM: LessonLevel[] = [
   {
-    id: 'level-1-basics',
+    id: 'level-0a-ga',
     number: 1,
-    title: 'First Sound & Sa–Pa',
-    subtitle: 'Posture, embouchure, and your first 5 steady swaras',
+    title: 'First Sound: Ga',
+    subtitle: 'Easiest first note — just 1 hole closed',
     category: 'basics',
     intro:
-      'Start by resting the lip plate gently below your lower lip and rolling the bansuri slightly inward until a warm, clear tone emerges. Practice holding each note steady against the Tanpura drone before connecting them in a continuous flow.',
+      'Start simple! On a 6-hole bansuri, Shuddha Ga (G) only requires closing the top hole (hole 1). Rest the lip plate gently below your lower lip, roll slightly until a warm sound appears, and play 3 steady Ga breaths before moving on.',
+    focusSwaras: ['G'],
+    exercises: [
+      {
+        id: 'l0a-play-ga',
+        title: 'Play Steady Ga',
+        kind: 'flow_test',
+        description: 'Hold a clear, relaxed Ga three times in a row to unlock Re.',
+        sequence: ['G', 'G', 'G'],
+        tempoBpm: 50,
+        requiredForUnlock: true,
+      },
+    ],
+  },
+  {
+    id: 'level-0b-re',
+    number: 2,
+    title: 'Add Re & First Pairs',
+    subtitle: 'Close hole 2 and connect Ga with Re',
+    category: 'basics',
+    intro:
+      'Great work getting a clear Ga! Now gently lower your second finger to seal hole 2 for Shuddha Re (R). Keep your breath smooth and connect Ga → Re → Ga without moving your lips.',
+    focusSwaras: ['G', 'R'],
+    exercises: [
+      {
+        id: 'l0b-play-re',
+        title: 'Play Steady Re',
+        kind: 'daily',
+        description: 'Practice holding Re cleanly twice in a row.',
+        sequence: ['R', 'R'],
+        tempoBpm: 52,
+      },
+      {
+        id: 'l0b-grg',
+        title: 'Ga Re Ga Flow',
+        kind: 'flow_test',
+        description: 'Transition smoothly down and back up: Ga → Re → Ga.',
+        sequence: ['G', 'R', 'G'],
+        tempoBpm: 56,
+        requiredForUnlock: true,
+      },
+      {
+        id: 'l0b-rgr',
+        title: 'Re Ga Re Flow',
+        kind: 'flow_test',
+        description: 'Reverse the pair: Re → Ga → Re to unlock home note Sa.',
+        sequence: ['R', 'G', 'R'],
+        tempoBpm: 56,
+        requiredForUnlock: true,
+      },
+    ],
+  },
+  {
+    id: 'level-0c-sa',
+    number: 3,
+    title: 'Home Note Sa & First Tune',
+    subtitle: 'Master the 3-hole seal and play your first phrases',
+    category: 'basics',
+    intro:
+      'Now seal the top 3 holes firmly to play Shadja (Sa) — the home note of every raga. Once Sa feels warm and centered, connect Ga–Re–Sa and Sa–Re–Ga into your very first melodic tune!',
+    focusSwaras: ['G', 'R', 'S'],
+    exercises: [
+      {
+        id: 'l0c-play-sa',
+        title: 'Play Steady Sa',
+        kind: 'daily',
+        description: 'Hold home Sa cleanly twice in a row.',
+        sequence: ['S', 'S'],
+        tempoBpm: 52,
+      },
+      {
+        id: 'l0c-grs',
+        title: 'Ga Re Sa Descent',
+        kind: 'avaroha',
+        description: 'Drop gently from Ga down to home Sa.',
+        sequence: ['G', 'R', 'S'],
+        tempoBpm: 58,
+      },
+      {
+        id: 'l0c-srg',
+        title: 'Sa Re Ga Ascent',
+        kind: 'aroha',
+        description: 'Lift fingers 3 then 2 cleanly from Sa up to Ga.',
+        sequence: ['S', 'R', 'G'],
+        tempoBpm: 58,
+      },
+      {
+        id: 'l0c-first-tune',
+        title: 'First Tune: GG RR SS',
+        kind: 'flow_test',
+        description:
+          'Play your first repeating tune (Ga Ga Re Re Sa · Sa Re Sa Re Ga) to unlock Ma & Pa.',
+        sequence: ['G', 'G', 'R', 'R', 'S', 'S', 'R', 'S', 'R', 'G'],
+        tempoBpm: 62,
+        requiredForUnlock: true,
+      },
+    ],
+  },
+  {
+    id: 'level-1-basics',
+    number: 4,
+    title: 'Add Ma & Pa (Sa–Pa)',
+    subtitle: 'Introduce half-hole Ma and complete the first 5 swaras',
+    category: 'basics',
+    intro:
+      'You already know Sa, Re, and Ga! Now add Shuddha Ma (half-opening hole 1) and Madhya Pa (all 6 holes closed with firmer breath). Connect all five swaras up and down in one smooth flow.',
     focusSwaras: ['S', 'R', 'G', 'm', 'P'],
     exercises: [
       {
@@ -37,10 +142,10 @@ export const BANSURI_CURRICULUM: LessonLevel[] = [
       },
       {
         id: 'l1-flow-test',
-        title: 'Level 1 Continuous Flow Test',
+        title: 'Sa–Pa Continuous Flow Test',
         kind: 'flow_test',
         description:
-          'Play Sa–Re–Ga–Ma–Pa–Ma–Ga–Re–Sa continuously. The app listens and marks each swara automatically to unlock Level 2.',
+          'Play Sa–Re–Ga–Ma–Pa–Ma–Ga–Re–Sa continuously to unlock the Full Saptak.',
         sequence: ['S', 'R', 'G', 'm', 'P', 'm', 'G', 'R', 'S'],
         tempoBpm: 60,
         requiredForUnlock: true,
@@ -49,7 +154,7 @@ export const BANSURI_CURRICULUM: LessonLevel[] = [
   },
   {
     id: 'level-2-saptak',
-    number: 2,
+    number: 5,
     title: 'Full Saptak (Sa–Sa\')',
     subtitle: 'Complete the octave with Dha, Ni, and Taar Sa',
     category: 'basics',
@@ -111,7 +216,7 @@ export const BANSURI_CURRICULUM: LessonLevel[] = [
   },
   {
     id: 'level-3-alankars',
-    number: 3,
+    number: 6,
     title: 'Alankars & Daily Exercises',
     subtitle: 'Ornamental patterns with continuous flow tests for each',
     category: 'alankar',
@@ -228,7 +333,7 @@ export const BANSURI_CURRICULUM: LessonLevel[] = [
   },
   {
     id: 'level-4-bhupali',
-    number: 4,
+    number: 7,
     title: 'Raag Bhupali',
     subtitle: 'Your first pentatonic evening raga (no Ma, no Ni)',
     category: 'raga',
@@ -284,7 +389,7 @@ export const BANSURI_CURRICULUM: LessonLevel[] = [
   },
   {
     id: 'level-5-yaman',
-    number: 5,
+    number: 8,
     title: 'Raag Yaman',
     subtitle: 'Evening classic with Tivra Ma (open all holes!)',
     category: 'raga',
@@ -343,7 +448,7 @@ export const BANSURI_CURRICULUM: LessonLevel[] = [
   },
   {
     id: 'level-6-hamsadhwani',
-    number: 6,
+    number: 9,
     title: 'Raag Hamsadhwani',
     subtitle: 'Bright pentatonic joy (no Ma, no Dha)',
     category: 'raga',
@@ -398,7 +503,7 @@ export const BANSURI_CURRICULUM: LessonLevel[] = [
   },
   {
     id: 'level-7-bhimpalasi',
-    number: 7,
+    number: 10,
     title: 'Raag Bhimpalasi',
     subtitle: 'Soulful afternoon raga with Komal Ga & Komal Ni',
     category: 'raga',
@@ -453,7 +558,7 @@ export const BANSURI_CURRICULUM: LessonLevel[] = [
   },
   {
     id: 'level-8-sarang',
-    number: 8,
+    number: 11,
     title: 'Raag Brindavani Sarang',
     subtitle: 'Crisp midday pentatonic classic (dual Ni)',
     category: 'raga',

@@ -166,6 +166,10 @@ export function PitchMeter({
           </div>
         </div>
       )}
+
+      <p className="mt-2 text-[10px] text-stone-400">
+        Quiet room tip: pause nearby fans/coolers for steady high-note readings (use headphones when Tanpura is on).
+      </p>
     </div>
   );
 }

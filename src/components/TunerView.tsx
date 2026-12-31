@@ -106,6 +106,9 @@ export function TunerView({
             </h2>
             <p className="mt-1 text-sm text-stone-600">
               Tuned to <strong>{scaleLabel}</strong> (Sa = {saHz.toFixed(1)} Hz). Tolerance: ±{toleranceCents}¢.
+              <span className="mt-0.5 block text-xs text-stone-400">
+                Quiet room tip: pause nearby fans/coolers for clean readings (especially high notes up to ~2600 Hz overtones), and use headphones with Tanpura.
+              </span>
             </p>
           </div>
 

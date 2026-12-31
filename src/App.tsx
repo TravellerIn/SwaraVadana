@@ -53,7 +53,9 @@ export function App() {
   const [viewMode, setViewMode] = useState<ViewMode>('lessons');
   const [selectedLevelId, setSelectedLevelId] = useState<string>(BANSURI_CURRICULUM[0].id);
   const [activeTab, setActiveTab] = useState<TabId>('intro');
-  const [selectedSwaraId, setSelectedSwaraId] = useState<string>('S');
+  const [selectedSwaraId, setSelectedSwaraId] = useState<string>(
+    BANSURI_CURRICULUM[0].focusSwaras[0] ?? 'G'
+  );
   const [selectedExerciseId, setSelectedExerciseId] = useState<string>(
     BANSURI_CURRICULUM[0].exercises[0].id
   );

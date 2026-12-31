@@ -172,6 +172,9 @@ export function SwarClarityView({
               Practice <span className="font-medium text-ink">Sa → Sa&apos;</span>,{' '}
               <span className="font-medium text-ink">Pa → Pa</span>, or all{' '}
               <span className="font-medium text-ink">10 Hindustani Thaats</span>.
+              <span className="block text-xs text-stone-400">
+                Quiet room recommended — background fans can interfere with high-register notes (up to ~2600 Hz overtones).
+              </span>
             </p>
           </div>
 
