@@ -1,6 +1,9 @@
+import { DroneMode } from '../core/types';
+
 /**
- * Gentle Web Audio Tanpura Drone & Reference Note Synth.
- * Plays a warm cyclic Sa-Pa-Sa-Sa (or Sa-Ma / Sa-Ni) drone plus single reference tones.
+ * Gentle Web Audio Tanpura / Surpeti Drone & Reference Note Synth.
+ * - Tanpura mode: warm cyclic Sa-Pa-Sa-Sa (or Sa-Ma / Sa-Ni) drone
+ * - Surpeti mode: continuous pure single-note Sa drone (ideal for beginner tuning!)
  */
 class TanpuraEngine {
   private ctx: AudioContext | null = null;
@@ -10,7 +13,9 @@ class TanpuraEngine {
   private step = 0;
   private saHz = 523.25;
   private secondString: 'Pa' | 'Ma' | 'Ni' = 'Pa';
+  private droneMode: DroneMode = 'tanpura';
   private volume = 0.25;
+  private surpetiNodes: { oscs: OscillatorNode[]; env: GainNode } | null = null;
   private referenceMuteUntil = 0;
   private sustainNodes: {
     osc1: OscillatorNode;
@@ -151,21 +156,99 @@ class TanpuraEngine {
     env.connect(this.masterGain);
   }
 
-  start(saHz: number, secondString: 'Pa' | 'Ma' | 'Ni', volume: number): void {
+  private stopSurpeti(): void {
+    if (!this.surpetiNodes || !this.ctx) {
+      this.surpetiNodes = null;
+      return;
+    }
+    const { oscs, env } = this.surpetiNodes;
+    const now = this.ctx.currentTime;
+    try {
+      env.gain.cancelScheduledValues(now);
+      env.gain.setValueAtTime(Math.max(0.0001, env.gain.value), now);
+      env.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
+      oscs.forEach((o) => o.stop(now + 0.2));
+    } catch {
+      // Ignore
+    }
+    this.surpetiNodes = null;
+  }
+
+  private startSurpeti(): void {
+    this.stopSurpeti();
+    const ctx = this.ensureContext();
+    if (!this.masterGain) return;
+    const now = ctx.currentTime;
+    const droneSa = this.saHz / 2;
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(Math.min(droneSa * 5, 1600), now);
+
+    const env = ctx.createGain();
+    env.gain.setValueAtTime(0.0001, now);
+    env.gain.exponentialRampToValueAtTime(0.5, now + 0.28);
+
+    const oscs: OscillatorNode[] = [];
+    [
+      { mult: 1, amp: 0.62, type: 'triangle' as OscillatorType },
+      { mult: 2, amp: 0.22, type: 'sine' as OscillatorType },
+    ].forEach(({ mult, amp, type }) => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(droneSa * mult, now);
+      g.gain.value = amp;
+      osc.connect(g);
+      g.connect(filter);
+      osc.start(now);
+      oscs.push(osc);
+    });
+
+    filter.connect(env);
+    env.connect(this.masterGain);
+    this.surpetiNodes = { oscs, env };
+  }
+
+  start(
+    saHz: number,
+    secondString: 'Pa' | 'Ma' | 'Ni',
+    volume: number,
+    droneMode: DroneMode = 'tanpura'
+  ): void {
+    const modeChanged = droneMode !== this.droneMode;
+    const saChanged = Math.abs(saHz - this.saHz) > 0.5;
     this.saHz = saHz;
     this.secondString = secondString;
+    this.droneMode = droneMode;
     this.volume = volume;
     if (this.masterGain) {
       this.masterGain.gain.value = volume;
     }
-    if (this.playing) return;
+
+    if (droneMode === 'surpeti') {
+      if (this.timerId !== null) {
+        clearTimeout(this.timerId);
+        this.timerId = null;
+      }
+      if (!this.surpetiNodes || modeChanged || saChanged) {
+        this.startSurpeti();
+      }
+      this.playing = true;
+      return;
+    }
+
+    // Tanpura cyclic mode
+    if (this.surpetiNodes) {
+      this.stopSurpeti();
+    }
+    if (this.playing && !modeChanged && this.timerId !== null) return;
 
     this.playing = true;
     this.step = 0;
 
     const triggerNext = () => {
-      if (!this.playing) return;
-      // Place drone an octave below playing Sa for warmth without masking mic pitch detection
+      if (!this.playing || this.droneMode !== 'tanpura') return;
       const droneSa = this.saHz / 2;
       const pattern = [
         droneSa * Math.pow(2, this.getSecondSemitone() / 12),
@@ -182,10 +265,16 @@ class TanpuraEngine {
     triggerNext();
   }
 
-  update(saHz: number, secondString: 'Pa' | 'Ma' | 'Ni', volume: number): void {
+  update(
+    saHz: number,
+    secondString: 'Pa' | 'Ma' | 'Ni',
+    volume: number,
+    droneMode?: DroneMode
+  ): void {
     this.saHz = saHz;
     this.secondString = secondString;
     this.volume = volume;
+    if (droneMode) this.droneMode = droneMode;
     if (this.masterGain) {
       this.masterGain.gain.value = volume;
     }
@@ -197,6 +286,7 @@ class TanpuraEngine {
       clearTimeout(this.timerId);
       this.timerId = null;
     }
+    this.stopSurpeti();
   }
 
   /** Play a clean flute-like reference tone so the learner hears the target swara */

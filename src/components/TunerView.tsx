@@ -1,12 +1,15 @@
-import { Crosshair, Mic, MicOff, RotateCcw, Volume2 } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Crosshair, Mic, MicOff, RotateCcw, Sparkles, Volume2 } from 'lucide-react';
 import { tanpura } from '../audio/tanpura';
 import {
   formatSwaraLabel,
+  getCentsDiff,
   getSwara,
   getSwaraFrequency,
   getWesternNoteName,
 } from '../core/swara';
 import { PitchReading, ScriptMode } from '../core/types';
+import { BANSURI_SCALES } from '../instruments/bansuri/scales';
 
 interface TunerViewProps {
   saHz: number;
@@ -19,6 +22,7 @@ interface TunerViewProps {
   micError: string | null;
   onToggleListen: () => void;
   onCalibrateSa?: (freqHz: number) => void;
+  onSelectScale?: (scaleId: string) => void;
   onResetCalibration?: () => void;
 }
 
@@ -35,8 +39,56 @@ export function TunerView({
   micError,
   onToggleListen,
   onCalibrateSa,
+  onSelectScale,
   onResetCalibration,
 }: TunerViewProps) {
+  const [detecting, setDetecting] = useState(false);
+  const [detectMsg, setDetectMsg] = useState<string | null>(null);
+  const samplesRef = useRef<number[]>([]);
+
+  useEffect(() => {
+    if (!detecting || !listening) return;
+    if (!reading) return;
+
+    samplesRef.current.push(reading.frequencyHz);
+    if (samplesRef.current.length >= 24) {
+      // Median frequency over sustained Sa frames
+      const sorted = [...samplesRef.current].sort((a, b) => a - b);
+      const medianHz = sorted[Math.floor(sorted.length / 2)];
+      samplesRef.current = [];
+      setDetecting(false);
+
+      // Find closest standard Bansuri scale
+      let best = BANSURI_SCALES[0];
+      let bestDiff = Infinity;
+      for (const s of BANSURI_SCALES) {
+        const d = Math.abs(getCentsDiff(medianHz, s.saHz));
+        if (d < bestDiff) {
+          bestDiff = d;
+          best = s;
+        }
+      }
+
+      if (bestDiff <= 55 && onSelectScale) {
+        onSelectScale(best.id);
+        setDetectMsg(
+          `Detected ${best.label} (${medianHz.toFixed(1)} Hz, ${bestDiff.toFixed(0)}¢ from concert ${best.saHz.toFixed(1)} Hz).`
+        );
+      } else if (onCalibrateSa) {
+        onCalibrateSa(Number(medianHz.toFixed(2)));
+        setDetectMsg(`Locked custom Sa to ${medianHz.toFixed(1)} Hz.`);
+      }
+    }
+  }, [detecting, listening, reading, onSelectScale, onCalibrateSa]);
+
+  const startAutoDetect = () => {
+    samplesRef.current = [];
+    setDetectMsg('Sustain a steady Sa (top 3 holes closed) for ~1–2 seconds…');
+    setDetecting(true);
+    if (!listening) {
+      onToggleListen();
+    }
+  };
   const clampedCents = Math.max(-50, Math.min(50, reading?.centsOff ?? 0));
   const needlePct = 50 + clampedCents;
   const inTune = Boolean(reading) && Math.abs(reading?.centsOff ?? 999) <= toleranceCents;
@@ -120,30 +172,42 @@ export function TunerView({
                 : 'Waiting for tone'}
           </span>
 
-          {/* Quick Flute Calibration */}
-          {(onCalibrateSa || isCalibrated) && (
-            <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
-              {reading && onCalibrateSa && (
-                <button
-                  type="button"
-                  onClick={() => onCalibrateSa(Number(reading.frequencyHz.toFixed(2)))}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-saffron-400 bg-saffron-50 px-3.5 py-1.5 text-xs font-semibold text-saffron-700 transition hover:bg-saffron-100"
-                >
-                  <Crosshair className="h-3.5 w-3.5" />
-                  Set {reading.frequencyHz.toFixed(1)} Hz as my Sa
-                </button>
-              )}
-              {isCalibrated && onResetCalibration && (
-                <button
-                  type="button"
-                  onClick={onResetCalibration}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-stone-200 bg-cream px-3 py-1.5 text-xs font-medium text-stone-600 transition hover:bg-sand"
-                >
-                  <RotateCcw className="h-3 w-3" />
-                  Reset Calibration
-                </button>
-              )}
-            </div>
+          {/* Quick Flute Auto-Detect & Calibration */}
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+            <button
+              type="button"
+              onClick={startAutoDetect}
+              disabled={detecting}
+              className="inline-flex items-center gap-1.5 rounded-full border border-jade-500/40 bg-jade-50 px-3.5 py-1.5 text-xs font-semibold text-jade-700 transition hover:bg-jade-100 disabled:opacity-70"
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              {detecting ? 'Listening for Sa…' : 'Auto-Detect Flute Scale'}
+            </button>
+            {reading && onCalibrateSa && (
+              <button
+                type="button"
+                onClick={() => onCalibrateSa(Number(reading.frequencyHz.toFixed(2)))}
+                className="inline-flex items-center gap-1.5 rounded-full border border-saffron-400 bg-saffron-50 px-3.5 py-1.5 text-xs font-semibold text-saffron-700 transition hover:bg-saffron-100"
+              >
+                <Crosshair className="h-3.5 w-3.5" />
+                Set {reading.frequencyHz.toFixed(1)} Hz as my Sa
+              </button>
+            )}
+            {isCalibrated && onResetCalibration && (
+              <button
+                type="button"
+                onClick={onResetCalibration}
+                className="inline-flex items-center gap-1.5 rounded-full border border-stone-200 bg-cream px-3 py-1.5 text-xs font-medium text-stone-600 transition hover:bg-sand"
+              >
+                <RotateCcw className="h-3 w-3" />
+                Reset Calibration
+              </button>
+            )}
+          </div>
+          {detectMsg && (
+            <p className="mt-2 rounded-lg bg-cream px-3 py-1.5 text-xs font-medium text-bamboo-700">
+              {detectMsg}
+            </p>
           )}
 
           {/* Precision Cents Gauge */}

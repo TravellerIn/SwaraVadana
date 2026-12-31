@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  Award,
   BookOpen,
   CheckCircle2,
+  CircleDot,
   Flame,
   Gauge,
   GraduationCap,
@@ -20,6 +22,8 @@ import { ContinuousFlowRunner } from './components/ContinuousFlowRunner';
 import { DigitalBansuriView } from './components/DigitalBansuriView';
 import { PitchMeter } from './components/PitchMeter';
 import { SettingsDrawer } from './components/SettingsDrawer';
+import { SwarClarityView } from './components/SwarClarityView';
+import { TaalStudioView } from './components/TaalStudioView';
 import { TunerView } from './components/TunerView';
 import {
   formatSwaraLabel,
@@ -34,12 +38,13 @@ import {
   loadProgress,
   loadSettings,
   recordExerciseCompletion,
+  recordSteadySeconds,
   recordSwaraPractice,
   resetProgress,
   saveSettings,
 } from './storage/localStore';
 
-type ViewMode = 'lessons' | 'sandbox' | 'tuner';
+type ViewMode = 'lessons' | 'clarity' | 'taal' | 'sandbox' | 'tuner';
 type TabId = 'intro' | 'notes' | 'flow';
 
 export function App() {
@@ -95,14 +100,25 @@ export function App() {
     };
   }, [effectiveSaHz]);
 
-  // Keep Tanpura synced with settings
+  // Keep Tanpura / Surpeti synced with settings
   useEffect(() => {
     if (settings.droneEnabled) {
-      tanpura.start(effectiveSaHz, settings.tanpuraSecondString, settings.droneVolume);
+      tanpura.start(
+        effectiveSaHz,
+        settings.tanpuraSecondString,
+        settings.droneVolume,
+        settings.droneMode
+      );
     } else {
       tanpura.stop();
     }
-  }, [settings.droneEnabled, settings.tanpuraSecondString, settings.droneVolume, effectiveSaHz]);
+  }, [
+    settings.droneEnabled,
+    settings.droneMode,
+    settings.tanpuraSecondString,
+    settings.droneVolume,
+    effectiveSaHz,
+  ]);
 
   // Clean up on unmount
   useEffect(() => {
@@ -229,6 +245,33 @@ export function App() {
     [currentLevel.id, currentExercise.id]
   );
 
+  const handleAddSteadySeconds = useCallback((sec: number) => {
+    setProgress((prev) => recordSteadySeconds(prev, sec));
+  }, []);
+
+  const todayIso = new Date().toISOString().slice(0, 10);
+  const steadySecondsToday =
+    progress.steadyDate === todayIso ? (progress.steadySecondsToday ?? 0) : 0;
+
+  const earnedBadges = [
+    {
+      label: 'First Breath',
+      unlocked: Object.keys(progress.practicedSwaras).length > 0 || (progress.totalSteadySeconds ?? 0) >= 3,
+    },
+    {
+      label: 'Steady Hand',
+      unlocked: (progress.totalSteadySeconds ?? 0) >= 30,
+    },
+    {
+      label: 'Flow Starter',
+      unlocked: Object.keys(progress.completedExercises).length > 0,
+    },
+    {
+      label: 'Raga Voyager',
+      unlocked: progress.unlockedLevels.includes('level-4-bhupali'),
+    },
+  ];
+
   const completedTotalExercises = Object.keys(progress.completedExercises).length;
   const totalExercisesInApp = BANSURI_CURRICULUM.reduce((acc, l) => acc + l.exercises.length, 0);
 
@@ -261,6 +304,8 @@ export function App() {
             <nav className="flex items-center rounded-full border border-bamboo-300/50 bg-sand/70 p-0.5">
               {[
                 { id: 'lessons' as ViewMode, label: 'Lessons', icon: GraduationCap },
+                { id: 'clarity' as ViewMode, label: 'Swar Clarity', icon: Sparkles },
+                { id: 'taal' as ViewMode, label: 'Taal & Drone', icon: CircleDot },
                 { id: 'sandbox' as ViewMode, label: 'Digital Bansuri', icon: Music },
                 { id: 'tuner' as ViewMode, label: 'Tuner', icon: Gauge },
               ].map((nav) => {
@@ -278,7 +323,7 @@ export function App() {
                     }`}
                   >
                     <Icon className="h-3.5 w-3.5" />
-                    <span className="hidden sm:inline">{nav.label}</span>
+                    <span className="hidden md:inline">{nav.label}</span>
                   </button>
                 );
               })}
@@ -364,7 +409,30 @@ export function App() {
       </header>
 
       {/* Main Content Layout */}
-      {viewMode === 'sandbox' ? (
+      {viewMode === 'clarity' ? (
+        <main className="mx-auto max-w-5xl px-4 py-6 sm:px-6">
+          <SwarClarityView
+            saHz={effectiveSaHz}
+            scriptMode={settings.scriptMode}
+            toleranceCents={toleranceCents}
+            listening={listening}
+            reading={reading}
+            micError={micError}
+            steadySecondsToday={steadySecondsToday}
+            onToggleListen={toggleListen}
+            onAddSteadySeconds={handleAddSteadySeconds}
+          />
+        </main>
+      ) : viewMode === 'taal' ? (
+        <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
+          <TaalStudioView
+            settings={settings}
+            saHz={effectiveSaHz}
+            scaleLabel={effectiveScaleLabel}
+            onUpdateSettings={handleUpdateSettings}
+          />
+        </main>
+      ) : viewMode === 'sandbox' ? (
         <main className="mx-auto max-w-5xl px-4 py-6 sm:px-6">
           <DigitalBansuriView
             saHz={effectiveSaHz}
@@ -384,6 +452,9 @@ export function App() {
             reading={reading}
             micError={micError}
             onToggleListen={toggleListen}
+            onSelectScale={(scaleId) =>
+              handleUpdateSettings({ scaleId, customSaHz: null })
+            }
             onCalibrateSa={(freqHz) => handleUpdateSettings({ customSaHz: freqHz })}
             onResetCalibration={() => handleUpdateSettings({ customSaHz: null })}
           />
@@ -469,6 +540,33 @@ export function App() {
                 );
               })}
             </nav>
+          </div>
+
+          {/* Local Daily Riyaz & Badges Card */}
+          <div className="rounded-2xl border border-bamboo-300/40 bg-white/85 p-4 shadow-soft">
+            <div className="flex items-center justify-between text-xs font-semibold text-stone-500">
+              <span className="inline-flex items-center gap-1.5 uppercase tracking-wider">
+                <Award className="h-3.5 w-3.5 text-saffron-600" /> Milestones
+              </span>
+              <span className="font-mono text-ink">
+                {Math.round(steadySecondsToday)}s steady
+              </span>
+            </div>
+            <div className="mt-3 flex flex-wrap gap-1.5">
+              {earnedBadges.map((b) => (
+                <span
+                  key={b.label}
+                  className={`rounded-full px-2.5 py-1 text-[10px] font-semibold ${
+                    b.unlocked
+                      ? 'bg-jade-100 text-jade-700'
+                      : 'bg-sand/70 text-stone-400'
+                  }`}
+                >
+                  {b.unlocked ? '✓ ' : ''}
+                  {b.label}
+                </span>
+              ))}
+            </div>
           </div>
         </aside>
 

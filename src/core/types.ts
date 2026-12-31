@@ -92,6 +92,8 @@ export type TolerancePreset = 'beginner' | 'standard' | 'strict';
 
 export type ScriptMode = 'sargam' | 'devanagari' | 'western';
 
+export type DroneMode = 'tanpura' | 'surpeti';
+
 export interface AppSettings {
   instrument: InstrumentId;
   scaleId: string;
@@ -101,8 +103,9 @@ export interface AppSettings {
   tolerancePreset: TolerancePreset;
   /** Hold duration in ms required to mark a note correct */
   holdDurationMs: number;
-  /** Tanpura drone configuration */
+  /** Tanpura / Surpeti drone configuration */
   droneEnabled: boolean;
+  droneMode: DroneMode;
   droneVolume: number;
   /** Optional reference note preview sound */
   tanpuraSecondString: 'Pa' | 'Ma' | 'Ni';
@@ -127,6 +130,11 @@ export interface ProgressState {
   /** Daily streak info */
   streakDays: number;
   lastPracticeDate: string | null;
+  /** Swar Clarity steady hold seconds tracked today */
+  steadySecondsToday?: number;
+  steadyDate?: string | null;
+  /** Total cumulative steady hold seconds across all sessions */
+  totalSteadySeconds?: number;
 }
 
 export interface PitchReading {

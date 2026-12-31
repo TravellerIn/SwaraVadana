@@ -12,6 +12,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   tolerancePreset: 'beginner',
   holdDurationMs: 280,
   droneEnabled: false,
+  droneMode: 'tanpura',
   droneVolume: 0.25,
   tanpuraSecondString: 'Pa',
 };
@@ -25,6 +26,9 @@ export function createInitialProgress(): ProgressState {
     unlockedLevels: [BANSURI_CURRICULUM[0].id],
     streakDays: 0,
     lastPracticeDate: null,
+    steadySecondsToday: 0,
+    steadyDate: null,
+    totalSteadySeconds: 0,
   };
 }
 
@@ -197,6 +201,22 @@ export function importBackupJson(
   } catch {
     return null;
   }
+}
+
+export function recordSteadySeconds(prev: ProgressState, addSeconds: number): ProgressState {
+  const streak = updateStreak(prev);
+  const today = getTodayIsoDate();
+  const prevToday = prev.steadyDate === today ? (prev.steadySecondsToday ?? 0) : 0;
+  const next: ProgressState = {
+    ...prev,
+    ...streak,
+    updatedAt: new Date().toISOString(),
+    steadyDate: today,
+    steadySecondsToday: Number((prevToday + addSeconds).toFixed(1)),
+    totalSteadySeconds: Number(((prev.totalSteadySeconds ?? 0) + addSeconds).toFixed(1)),
+  };
+  saveProgress(next);
+  return next;
 }
 
 export function resetProgress(): ProgressState {
