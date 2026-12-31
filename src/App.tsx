@@ -183,17 +183,23 @@ export function App() {
     });
   };
 
+  const stopListen = useCallback(() => {
+    if (micRef.current?.isRunning()) {
+      micRef.current.stop();
+    }
+    setListening(false);
+    setReading(null);
+    setSingleHoldProgress(0);
+    singleHoldAccumRef.current = 0;
+  }, []);
+
   const toggleListen = useCallback(async () => {
     setMicError(null);
     if (!micRef.current) {
       micRef.current = new MicPitchEngine();
     }
     if (micRef.current.isRunning()) {
-      micRef.current.stop();
-      setListening(false);
-      setReading(null);
-      setSingleHoldProgress(0);
-      singleHoldAccumRef.current = 0;
+      stopListen();
       return;
     }
 
@@ -211,7 +217,23 @@ export function App() {
       setMicError(msg);
       setListening(false);
     }
-  }, []);
+  }, [stopListen]);
+
+  // Always stop the mic when switching in-app views, sub-tabs, or instruments
+  useEffect(() => {
+    stopListen();
+  }, [viewMode, activeTab, settings.instrument, stopListen]);
+
+  // Always stop the mic when the user switches to a different browser tab or minimizes
+  useEffect(() => {
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        stopListen();
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
+  }, [stopListen]);
 
   // Single-note practice evaluation when on 'notes' tab
   useEffect(() => {
