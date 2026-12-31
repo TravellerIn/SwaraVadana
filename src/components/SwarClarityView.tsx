@@ -330,7 +330,7 @@ export function SwarClarityView({
                   cy="100"
                   r={radius}
                   fill="none"
-                  stroke={inTuneNow ? '#10B981' : '#D97706'}
+                  stroke={inTuneNow ? '#10B981' : '#0D9488'}
                   strokeWidth="12"
                   strokeLinecap="round"
                   strokeDasharray={circumference}

@@ -161,7 +161,7 @@ export function TaalStudioView({
                     r={isActive ? 22 : isSam ? 18 : 14}
                     fill={
                       isActive
-                        ? '#D97706'
+                        ? '#0D9488'
                         : isSam
                           ? '#1C1917'
                           : isKhali
@@ -170,7 +170,7 @@ export function TaalStudioView({
                               ? '#EFE3CB'
                               : '#FFFFFF'
                     }
-                    stroke={isActive ? '#B45309' : isSam ? '#1C1917' : '#A67C3D'}
+                    stroke={isActive ? '#0F766E' : isSam ? '#1C1917' : '#A67C3D'}
                     strokeWidth={isSam || isActive ? 2.2 : 1.2}
                     className="transition-all duration-100"
                   />

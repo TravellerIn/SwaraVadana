@@ -347,7 +347,7 @@ export function App() {
           {/* Top row: Brand + Quick Studio Controls */}
           <div className="flex flex-wrap items-center justify-between gap-2.5">
             <div className="flex items-center gap-3">
-              <div className="flex h-9 w-9 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-600 via-cyan-600 to-indigo-600 text-amber-200 shadow-md ring-1 ring-white/30">
+              <div className="flex h-9 w-9 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-600 via-cyan-600 to-indigo-600 text-teal-100 shadow-md ring-1 ring-white/30">
                 <Music className="h-4.5 w-4.5" />
               </div>
               <div className="flex items-center gap-2.5">
@@ -420,8 +420,8 @@ export function App() {
                 onClick={() => handleUpdateSettings({ droneEnabled: !settings.droneEnabled })}
                 className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold shadow-sm transition ${
                   settings.droneEnabled
-                    ? 'bg-gradient-to-r from-saffron-500 to-amber-500 text-white'
-                    : 'border border-stone-200/80 bg-white/85 text-ink hover:border-saffron-300 hover:bg-saffron-50'
+                    ? 'bg-gradient-to-r from-teal-600 to-cyan-600 text-white'
+                    : 'border border-stone-200/80 bg-white/85 text-ink hover:border-teal-300 hover:bg-teal-50'
                 }`}
               >
                 <Radio className={`h-3.5 w-3.5 ${settings.droneEnabled ? 'animate-pulse' : ''}`} />

@@ -206,7 +206,7 @@ export function BansuriDiagram({
           </defs>
 
           {/* Animated breath airflow lines pointing into blow hole */}
-          <g fill="none" stroke={fingering.blowing === 'strong' ? '#D97706' : '#059669'} strokeWidth="2" strokeLinecap="round">
+          <g fill="none" stroke={fingering.blowing === 'strong' ? '#0D9488' : '#059669'} strokeWidth="2" strokeLinecap="round">
             <path d="M 88 22 Q 96 36 96 47" className={breathClass} />
             <path d="M 98 16 Q 100 32 100 47" className={breathClass} />
             <path d="M 108 22 Q 104 36 104 47" className={breathClass} />
@@ -273,7 +273,7 @@ export function BansuriDiagram({
                 {state === 'half' && (
                   <g>
                     <circle r="10.2" fill="#1C1917" clipPath="url(#halfClipLeft)" />
-                    <line x1="0" y1="-10" x2="0" y2="10" stroke="#D97706" strokeWidth="1.5" />
+                    <line x1="0" y1="-10" x2="0" y2="10" stroke="#0D9488" strokeWidth="1.5" />
                   </g>
                 )}
 

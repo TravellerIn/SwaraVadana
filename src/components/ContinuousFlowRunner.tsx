@@ -525,7 +525,7 @@ export function ContinuousFlowRunner({
                     done
                       ? 'border-emerald-600 bg-emerald-600 text-white shadow-sm'
                       : active
-                        ? 'border-amber-500 bg-amber-50 text-amber-700 ring-2 ring-amber-200'
+                        ? 'border-teal-500 bg-teal-50 text-teal-700 ring-2 ring-teal-200'
                         : 'border-slate-200 bg-white text-slate-400'
                   }`}
                 >

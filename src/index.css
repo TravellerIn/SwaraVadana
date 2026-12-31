@@ -5,13 +5,13 @@
 @layer base {
   body {
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-    background-color: #eef8f5;
+    background-color: #eef8f7;
     background-image:
-      linear-gradient(160deg, #e8f6f2 0%, #f7faf3 48%, #fff8eb 100%),
-      radial-gradient(at 12% 8%, rgba(45, 212, 191, 0.16) 0px, transparent 48%),
-      radial-gradient(at 88% 12%, rgba(251, 191, 36, 0.18) 0px, transparent 46%),
-      radial-gradient(at 22% 88%, rgba(56, 189, 248, 0.13) 0px, transparent 50%),
-      radial-gradient(at 82% 82%, rgba(167, 243, 208, 0.22) 0px, transparent 48%);
+      linear-gradient(155deg, #e7f6f4 0%, #f1f8fd 52%, #f4f5fe 100%),
+      radial-gradient(at 10% 8%, rgba(45, 212, 191, 0.16) 0px, transparent 48%),
+      radial-gradient(at 90% 10%, rgba(125, 211, 252, 0.22) 0px, transparent 46%),
+      radial-gradient(at 20% 88%, rgba(167, 243, 208, 0.24) 0px, transparent 50%),
+      radial-gradient(at 84% 84%, rgba(165, 180, 252, 0.16) 0px, transparent 48%);
     background-attachment: fixed;
     color: #0f172a;
   }

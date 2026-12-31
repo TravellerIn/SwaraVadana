@@ -77,7 +77,7 @@ function ChordCard({ chord }: { chord: GuitarChordSpec }) {
             );
           }
           const y = 32 + (fret - 0.5) * 22;
-          return <circle key={sIdx} cx={x} cy={y} r="7" fill="#D97706" />;
+          return <circle key={sIdx} cx={x} cy={y} r="7" fill="#0D9488" />;
         })}
       </svg>
     </div>

@@ -212,7 +212,7 @@ export function DigitalBansuriView({ saHz, scriptMode, scaleLabel }: DigitalBans
 
               <g
                 fill="none"
-                stroke={blowing === 'strong' ? '#D97706' : '#059669'}
+                stroke={blowing === 'strong' ? '#0D9488' : '#059669'}
                 strokeWidth="2"
                 strokeLinecap="round"
               >
@@ -282,7 +282,7 @@ export function DigitalBansuriView({ saHz, scriptMode, scaleLabel }: DigitalBans
                     {state === 'half' && (
                       <g>
                         <circle r="11" fill="#1C1917" clipPath="url(#digitalHalfClipLeft)" />
-                        <line x1="0" y1="-11" x2="0" y2="11" stroke="#D97706" strokeWidth="1.6" />
+                        <line x1="0" y1="-11" x2="0" y2="11" stroke="#0D9488" strokeWidth="1.6" />
                       </g>
                     )}
                     <text

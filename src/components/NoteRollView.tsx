@@ -95,7 +95,7 @@ export function NoteRollView({
         </div>
 
         {activeSwaraId && (
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-saffron-500 to-amber-500 px-3.5 py-1 text-xs font-semibold text-white shadow-sm">
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-teal-600 to-cyan-600 px-3.5 py-1 text-xs font-semibold text-white shadow-sm">
             <span>Play {activeLabel}</span>
           </div>
         )}
@@ -166,7 +166,7 @@ export function NoteRollView({
                       : isDone
                         ? 'border-jade-500/40 bg-jade-100/90 text-jade-800'
                         : isCurr
-                          ? 'border-saffron-500 bg-gradient-to-r from-amber-400 to-saffron-500 text-white shadow-md ring-2 ring-saffron-200/80'
+                          ? 'border-teal-500 bg-gradient-to-r from-teal-500 to-cyan-600 text-white shadow-md ring-2 ring-teal-200/80'
                           : 'border-saffron-300/60 bg-saffron-100/70 text-saffron-800/80 hover:border-saffron-400 hover:bg-saffron-100'
                   }`}
                   title={`Jump to ${formatSwaraLabel(swaraId, scriptMode, saHz)}`}

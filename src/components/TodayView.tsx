@@ -101,10 +101,10 @@ export function TodayView({
   return (
     <div className="space-y-6">
       {/* Hero Daily Riyaz Banner */}
-      <div className="animate-fade-in grid grid-cols-1 gap-5 rounded-3xl border border-teal-200/70 bg-gradient-to-br from-teal-50/90 via-white to-amber-50/90 p-6 shadow-[0_18px_50px_-20px_rgba(13,148,136,0.22)] md:grid-cols-[1fr_auto] md:items-center sm:p-7">
+      <div className="animate-fade-in grid grid-cols-1 gap-5 rounded-3xl border border-teal-200/70 bg-gradient-to-br from-teal-50/90 via-white to-sky-50/90 p-6 shadow-[0_18px_50px_-20px_rgba(13,148,136,0.2)] md:grid-cols-[1fr_auto] md:items-center sm:p-7">
         <div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-amber-100 to-orange-100 px-3 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-amber-800 ring-1 ring-amber-300/60">
-            <Flame className="h-3.5 w-3.5 text-amber-600" />
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-teal-100 to-sky-100 px-3 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-teal-800 ring-1 ring-teal-300/60">
+            <Flame className="h-3.5 w-3.5 text-teal-600" />
             Today&apos;s Riyaz · {progress.streakDays} day streak
           </span>
           <h2 className="mt-2 font-display text-3xl font-semibold text-slate-900">
@@ -128,9 +128,9 @@ export function TodayView({
             <button
               type="button"
               onClick={onOpenClarity}
-              className="inline-flex items-center gap-2 rounded-full border border-amber-300 bg-amber-50/90 px-4 py-2.5 text-sm font-semibold text-amber-800 transition hover:bg-amber-100"
+              className="inline-flex items-center gap-2 rounded-full border border-sky-300 bg-sky-50/90 px-4 py-2.5 text-sm font-semibold text-sky-800 transition hover:bg-sky-100"
             >
-              <Sparkles className="h-4 w-4 text-amber-600" />
+              <Sparkles className="h-4 w-4 text-sky-600" />
               Long-Note Warm-Up
             </button>
           </div>
@@ -146,7 +146,7 @@ export function TodayView({
                 cy="64"
                 r={radius}
                 fill="none"
-                stroke={dailyGoalPct >= 100 ? '#10B981' : '#D97706'}
+                stroke={dailyGoalPct >= 100 ? '#10B981' : '#0D9488'}
                 strokeWidth="10"
                 strokeLinecap="round"
                 strokeDasharray={circumference}
@@ -175,7 +175,7 @@ export function TodayView({
           className="group flex flex-col rounded-3xl border border-stone-200/70 bg-white/90 p-5 text-left shadow-soft transition-all hover:-translate-y-0.5 hover:border-saffron-400 hover:shadow-card"
         >
           <div className="flex items-center justify-between">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow-sm">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-sky-400 to-cyan-500 text-white shadow-sm">
               <Wind className="h-5 w-5" />
             </div>
             {warmupDone ? (
