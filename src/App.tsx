@@ -35,6 +35,7 @@ import { SwarClarityView } from './components/SwarClarityView';
 import { TaalStudioView } from './components/TaalStudioView';
 import { TodayView } from './components/TodayView';
 import { TunerView } from './components/TunerView';
+import { UpdateBanner } from './components/UpdateBanner';
 import {
   formatSwaraLabel,
   formatSwaraSequence,
@@ -1042,6 +1043,8 @@ export function App() {
           setLastUnlockedLevelTitle(null);
         }}
       />
+
+      <UpdateBanner />
     </div>
   );
 }

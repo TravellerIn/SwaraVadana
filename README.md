@@ -1,6 +1,8 @@
 # SwaraVadana
 
-A Hindustani music learning studio — starting with the **6-hole Bansuri (flute)** on the web, designed cleanly for **Android (Capacitor)** and future instruments like **Guitar (Phase N)**.
+A Hindustani music learning studio — starting with the **6-hole Bansuri (flute)** on the web (installable as a **PWA**), designed cleanly for **Android (Capacitor)** and future instruments like **Guitar (Phase N)**.
+
+> **Status:** Web app is live at **https://travellerin.github.io/SwaraVadana/**. Native mobile app (Android APK / Play Store) is **WIP** — on Android or iPhone, tap **"Add to Home Screen"** in your browser to install it right now.
 
 ## What's Included (Phase 1)
 - **5 Structured Levels** with progressive unlocking:

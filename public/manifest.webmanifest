@@ -1,0 +1,19 @@
+{
+  "name": "SwaraVadana — Hindustani Flute Studio",
+  "short_name": "SwaraVadana",
+  "description": "Learn Hindustani Bansuri with live pitch feedback, animated fingering charts, Swar Clarity, Taal Studio, and Scrolling Note Roll.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#0D9488",
+  "background_color": "#EEF8F7",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

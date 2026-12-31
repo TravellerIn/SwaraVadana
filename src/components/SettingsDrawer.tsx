@@ -394,6 +394,16 @@ export function SettingsDrawer({
             {backupMsg && <p className="mt-2 text-xs font-medium text-jade-700">{backupMsg}</p>}
           </section>
 
+          {/* Version & Mobile WIP Note */}
+          <section className="rounded-xl border border-sand bg-cream/60 p-3 text-[11px] leading-relaxed text-stone-500">
+            <div className="font-semibold text-ink">SwaraVadana v0.1.0</div>
+            <p className="mt-0.5">
+              Installable as a Web App (PWA) on Android &amp; iPhone via{' '}
+              <strong>Add to Home Screen</strong>. Native Android app (APK / Play Store) is{' '}
+              <strong>WIP</strong>.
+            </p>
+          </section>
+
           {/* Reset */}
           <section className="pt-2">
             <button

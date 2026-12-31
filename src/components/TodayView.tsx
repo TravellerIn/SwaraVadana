@@ -347,10 +347,14 @@ export function TodayView({
         </div>
       </div>
 
-      {/* Subtle shortcut hint */}
-      <div className="flex items-center justify-center gap-1.5 pb-1 text-xs font-medium text-slate-400">
-        <Music2 className="h-3.5 w-3.5" />
-        <span>Tip: try the Songs tab with Scrolling Note Roll for instant fun!</span>
+      {/* Subtle footer note */}
+      <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 pb-2 text-xs font-medium text-slate-400">
+        <span className="inline-flex items-center gap-1.5">
+          <Music2 className="h-3.5 w-3.5" />
+          Try the Songs tab with Scrolling Note Roll
+        </span>
+        <span>·</span>
+        <span>v0.1.0 · Native mobile app is WIP (installable as PWA)</span>
       </div>
     </div>
   );
