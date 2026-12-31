@@ -29,6 +29,8 @@ export function createInitialProgress(): ProgressState {
     steadySecondsToday: 0,
     steadyDate: null,
     totalSteadySeconds: 0,
+    practiceSecondsToday: 0,
+    practiceDate: null,
   };
 }
 
@@ -214,6 +216,21 @@ export function recordSteadySeconds(prev: ProgressState, addSeconds: number): Pr
     steadyDate: today,
     steadySecondsToday: Number((prevToday + addSeconds).toFixed(1)),
     totalSteadySeconds: Number(((prev.totalSteadySeconds ?? 0) + addSeconds).toFixed(1)),
+  };
+  saveProgress(next);
+  return next;
+}
+
+export function recordPracticeSeconds(prev: ProgressState, addSeconds: number): ProgressState {
+  const streak = updateStreak(prev);
+  const today = getTodayIsoDate();
+  const prevToday = prev.practiceDate === today ? (prev.practiceSecondsToday ?? 0) : 0;
+  const next: ProgressState = {
+    ...prev,
+    ...streak,
+    updatedAt: new Date().toISOString(),
+    practiceDate: today,
+    practiceSecondsToday: prevToday + addSeconds,
   };
   saveProgress(next);
   return next;

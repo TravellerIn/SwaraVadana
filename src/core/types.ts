@@ -135,6 +135,9 @@ export interface ProgressState {
   steadyDate?: string | null;
   /** Total cumulative steady hold seconds across all sessions */
   totalSteadySeconds?: number;
+  /** Active practice session seconds tracked today (for the 15-min daily goal ring) */
+  practiceSecondsToday?: number;
+  practiceDate?: string | null;
 }
 
 export interface PitchReading {

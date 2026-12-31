@@ -14,6 +14,7 @@ import { BANSURI_CURRICULUM } from '../instruments/bansuri/curriculum';
 interface TodayViewProps {
   progress: ProgressState;
   steadySecondsToday: number;
+  practiceSecondsToday: number;
   scaleLabel: string;
   onContinueLesson: (levelId: string) => void;
   onOpenClarity: () => void;
@@ -21,9 +22,17 @@ interface TodayViewProps {
   onOpenTuner: () => void;
 }
 
+function formatMinutesSeconds(totalSec: number): string {
+  const s = Math.max(0, Math.floor(totalSec));
+  const mins = Math.floor(s / 60);
+  const secs = s % 60;
+  return `${mins}:${secs.toString().padStart(2, '0')}`;
+}
+
 export function TodayView({
   progress,
   steadySecondsToday,
+  practiceSecondsToday,
   scaleLabel,
   onContinueLesson,
   onOpenClarity,
@@ -53,11 +62,10 @@ export function TodayView({
     completedExercisesCount > 0;
   const stepsDoneCount = (warmupDone ? 1 : 0) + (practiceDone ? 1 : 0);
 
-  // Estimate daily goal progress (warm-up steady seconds + practice credit toward 10 min feel)
-  const dailyGoalPct = Math.min(
-    100,
-    Math.round(((Math.min(180, steadySecondsToday) / 180) * 60) + (practiceDone ? 40 : 0))
-  );
+  // Real 15-minute daily practice goal ring (900 seconds)
+  const dailyGoalSeconds = 15 * 60;
+  const dailyGoalPct = Math.min(100, Math.round((practiceSecondsToday / dailyGoalSeconds) * 100));
+  const minsLeft = Math.max(0, Math.ceil((dailyGoalSeconds - practiceSecondsToday) / 60));
 
   // Ring geometry
   const radius = 52;
@@ -147,12 +155,14 @@ export function TodayView({
               />
             </svg>
             <div className="absolute inset-0 flex flex-col items-center justify-center">
-              <span className="font-display text-2xl font-semibold text-ink">{dailyGoalPct}%</span>
-              <span className="text-[10px] font-medium text-stone-500">Daily Goal</span>
+              <span className="font-display text-2xl font-semibold text-ink">
+                {formatMinutesSeconds(practiceSecondsToday)}
+              </span>
+              <span className="text-[10px] font-medium text-stone-500">of 15 min</span>
             </div>
           </div>
           <span className="mt-2 font-mono text-[11px] text-stone-500">
-            {Math.round(steadySecondsToday)}s steady · {stepsDoneCount}/2 core
+            {minsLeft === 0 ? 'Goal met! 🎉' : `${minsLeft}m to go · ${stepsDoneCount}/2 core`}
           </span>
         </div>
       </div>

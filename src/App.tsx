@@ -40,6 +40,7 @@ import {
   loadProgress,
   loadSettings,
   recordExerciseCompletion,
+  recordPracticeSeconds,
   recordSteadySeconds,
   recordSwaraPractice,
   resetProgress,
@@ -255,9 +256,20 @@ export function App() {
     setProgress((prev) => recordSteadySeconds(prev, sec));
   }, []);
 
+  // Active session timer: counts real seconds practiced while mic is listening
+  useEffect(() => {
+    if (!listening) return;
+    const id = window.setInterval(() => {
+      setProgress((prev) => recordPracticeSeconds(prev, 1));
+    }, 1000);
+    return () => clearInterval(id);
+  }, [listening]);
+
   const todayIso = new Date().toISOString().slice(0, 10);
   const steadySecondsToday =
     progress.steadyDate === todayIso ? (progress.steadySecondsToday ?? 0) : 0;
+  const practiceSecondsToday =
+    progress.practiceDate === todayIso ? (progress.practiceSecondsToday ?? 0) : 0;
 
   const earnedBadges = [
     {
@@ -394,12 +406,21 @@ export function App() {
               <span className="hidden md:inline">Tanpura</span> {settings.droneEnabled ? 'On' : 'Off'}
             </button>
 
-            {/* Streak badge */}
+            {/* Streak & live practice timer badge */}
             <div
-              className="hidden items-center gap-1 rounded-full bg-sand px-3 py-1.5 text-xs font-semibold text-bamboo-700 xl:inline-flex"
-              title="Practice streak"
+              className={`hidden items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold xl:inline-flex ${
+                listening ? 'bg-jade-100 text-jade-700' : 'bg-sand text-bamboo-700'
+              }`}
+              title="Daily practice timer & streak"
             >
-              <Flame className="h-3.5 w-3.5 text-saffron-600" />
+              <Flame className={`h-3.5 w-3.5 ${listening ? 'text-jade-600' : 'text-saffron-600'}`} />
+              <span className="font-mono">
+                {Math.floor(practiceSecondsToday / 60)}:
+                {Math.floor(practiceSecondsToday % 60)
+                  .toString()
+                  .padStart(2, '0')}
+              </span>
+              <span className="opacity-60">·</span>
               <span>{progress.streakDays}d</span>
             </div>
 
@@ -421,6 +442,7 @@ export function App() {
           <TodayView
             progress={progress}
             steadySecondsToday={steadySecondsToday}
+            practiceSecondsToday={practiceSecondsToday}
             scaleLabel={effectiveScaleLabel}
             onContinueLesson={(lvlId) => {
               const lvl = getLevelById(lvlId);
