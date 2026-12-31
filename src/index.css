@@ -5,12 +5,13 @@
 @layer base {
   body {
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-    background-color: #f4fbfa;
+    background-color: #eef8f5;
     background-image:
-      radial-gradient(at 6% 4%, rgba(13, 148, 136, 0.14) 0px, transparent 42%),
-      radial-gradient(at 94% 6%, rgba(245, 158, 11, 0.15) 0px, transparent 40%),
-      radial-gradient(at 52% 96%, rgba(79, 70, 229, 0.1) 0px, transparent 46%),
-      radial-gradient(at 88% 72%, rgba(244, 63, 94, 0.08) 0px, transparent 40%);
+      linear-gradient(160deg, #e8f6f2 0%, #f7faf3 48%, #fff8eb 100%),
+      radial-gradient(at 12% 8%, rgba(45, 212, 191, 0.16) 0px, transparent 48%),
+      radial-gradient(at 88% 12%, rgba(251, 191, 36, 0.18) 0px, transparent 46%),
+      radial-gradient(at 22% 88%, rgba(56, 189, 248, 0.13) 0px, transparent 50%),
+      radial-gradient(at 82% 82%, rgba(167, 243, 208, 0.22) 0px, transparent 48%);
     background-attachment: fixed;
     color: #0f172a;
   }
@@ -25,11 +26,11 @@
 
 @layer components {
   .studio-card {
-    @apply rounded-3xl border border-teal-900/10 bg-white/90 shadow-[0_14px_40px_-18px_rgba(15,118,110,0.18)] backdrop-blur-sm;
+    @apply rounded-3xl border border-teal-900/10 bg-white/90 shadow-[0_14px_40px_-18px_rgba(15,118,110,0.16)] backdrop-blur-sm;
   }
 
   .studio-glass {
-    @apply border-b border-teal-900/10 bg-[#F4FBFA]/80 backdrop-blur-xl;
+    @apply border-b border-teal-900/10 bg-[#EDF8F4]/80 backdrop-blur-xl;
   }
 }
 
