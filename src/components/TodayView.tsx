@@ -101,17 +101,17 @@ export function TodayView({
   return (
     <div className="space-y-6">
       {/* Hero Daily Riyaz Banner */}
-      <div className="animate-fade-in grid grid-cols-1 gap-5 rounded-3xl border border-stone-200/70 bg-gradient-to-br from-white via-[#FFFBF5] to-[#FFF2DC] p-6 shadow-[0_16px_48px_-20px_rgba(28,25,23,0.16)] md:grid-cols-[1fr_auto] md:items-center sm:p-7">
+      <div className="animate-fade-in grid grid-cols-1 gap-5 rounded-3xl border border-teal-200/70 bg-gradient-to-br from-teal-50/90 via-white to-amber-50/90 p-6 shadow-[0_18px_50px_-20px_rgba(13,148,136,0.22)] md:grid-cols-[1fr_auto] md:items-center sm:p-7">
         <div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-saffron-100 px-3 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-saffron-700">
-            <Flame className="h-3.5 w-3.5" />
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-amber-100 to-orange-100 px-3 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-amber-800 ring-1 ring-amber-300/60">
+            <Flame className="h-3.5 w-3.5 text-amber-600" />
             Today&apos;s Riyaz · {progress.streakDays} day streak
           </span>
-          <h2 className="mt-2 font-display text-3xl font-semibold text-ink">
+          <h2 className="mt-2 font-display text-3xl font-semibold text-slate-900">
             {greeting} — ready for a calm session?
           </h2>
-          <p className="mt-1.5 max-w-xl text-sm text-stone-600">
-            Tuned to <strong>{scaleLabel}</strong>. A short 10-minute daily habit beats one long
+          <p className="mt-1.5 max-w-xl text-sm text-slate-600">
+            Tuned to <strong className="text-teal-800">{scaleLabel}</strong>. A short 10-minute daily habit beats one long
             weekend session — warm up your breath, take one step on your path, and unwind with
             Taal.
           </p>
@@ -120,7 +120,7 @@ export function TodayView({
             <button
               type="button"
               onClick={() => onContinueLesson(nextLevel.id)}
-              className="inline-flex items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-cream transition hover:bg-stone-800"
+              className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-teal-600 to-cyan-600 px-5 py-2.5 text-sm font-semibold text-white shadow-md transition hover:from-teal-700 hover:to-cyan-700"
             >
               Continue: {nextLevel.title}
               <ArrowRight className="h-4 w-4" />
@@ -128,9 +128,9 @@ export function TodayView({
             <button
               type="button"
               onClick={onOpenClarity}
-              className="inline-flex items-center gap-2 rounded-full border border-bamboo-300/60 bg-cream px-4 py-2.5 text-sm font-semibold text-ink transition hover:border-saffron-400 hover:bg-saffron-50"
+              className="inline-flex items-center gap-2 rounded-full border border-amber-300 bg-amber-50/90 px-4 py-2.5 text-sm font-semibold text-amber-800 transition hover:bg-amber-100"
             >
-              <Sparkles className="h-4 w-4 text-saffron-600" />
+              <Sparkles className="h-4 w-4 text-amber-600" />
               Long-Note Warm-Up
             </button>
           </div>
@@ -175,7 +175,7 @@ export function TodayView({
           className="group flex flex-col rounded-3xl border border-stone-200/70 bg-white/90 p-5 text-left shadow-soft transition-all hover:-translate-y-0.5 hover:border-saffron-400 hover:shadow-card"
         >
           <div className="flex items-center justify-between">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-saffron-100 text-saffron-700">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow-sm">
               <Wind className="h-5 w-5" />
             </div>
             {warmupDone ? (
@@ -203,7 +203,7 @@ export function TodayView({
           className="group flex flex-col rounded-3xl border border-stone-200/70 bg-white/90 p-5 text-left shadow-soft transition-all hover:-translate-y-0.5 hover:border-saffron-400 hover:shadow-card"
         >
           <div className="flex items-center justify-between">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-ink text-saffron-300">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-teal-500 to-cyan-600 text-white shadow-sm">
               <GraduationCap className="h-5 w-5" />
             </div>
             <span className="text-[11px] font-semibold uppercase tracking-wider text-stone-400">
@@ -225,7 +225,7 @@ export function TodayView({
           className="group flex flex-col rounded-3xl border border-stone-200/70 bg-white/90 p-5 text-left shadow-soft transition-all hover:-translate-y-0.5 hover:border-saffron-400 hover:shadow-card"
         >
           <div className="flex items-center justify-between">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-jade-100 text-jade-700">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-sm">
               <CircleDot className="h-5 w-5" />
             </div>
             <span className="text-[11px] font-semibold uppercase tracking-wider text-stone-400">

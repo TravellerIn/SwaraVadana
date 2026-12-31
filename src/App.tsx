@@ -61,7 +61,13 @@ export function App() {
   const [progress, setProgress] = useState<ProgressState>(() => loadProgress());
   const [viewMode, setViewMode] = useState<ViewMode>('today');
   const [pathGroup, setPathGroup] = useState<PathGroup>('basics');
-  const [selectedLevelId, setSelectedLevelId] = useState<string>(BANSURI_CURRICULUM[0].id);
+  const [selectedLevelId, setSelectedLevelId] = useState<string>(() => {
+    const initialProgress = loadProgress();
+    const firstUnlocked = BANSURI_CURRICULUM.find((l) =>
+      initialProgress.unlockedLevels.includes(l.id)
+    );
+    return firstUnlocked?.id ?? BANSURI_CURRICULUM[0].id;
+  });
   const [activeTab, setActiveTab] = useState<TabId>('intro');
   const [selectedSwaraId, setSelectedSwaraId] = useState<string>(
     BANSURI_CURRICULUM[0].focusSwaras[0] ?? 'G'
@@ -147,7 +153,7 @@ export function App() {
     const lvl = getLevelById(levelId);
     if (!lvl) return;
     setSelectedLevelId(lvl.id);
-    setSelectedSwaraId(lvl.focusSwaras[0] ?? 'S');
+    setSelectedSwaraId(lvl.focusSwaras[0] ?? 'G');
     const firstFlow =
       lvl.exercises.find((e) => e.requiredForUnlock) ?? lvl.exercises[0];
     setSelectedExerciseId(firstFlow.id);
@@ -155,6 +161,18 @@ export function App() {
     setSingleJustMatched(false);
     setSingleHoldProgress(0);
     singleHoldAccumRef.current = 0;
+  };
+
+  // When switching Path group tabs (Foundation | Alankars | Raags), jump to the first unlocked level in that tab
+  const handleSelectPathGroup = (group: PathGroup) => {
+    setPathGroup(group);
+    const levelsInGroup = BANSURI_CURRICULUM.filter((l) => l.category === group);
+    const firstUnlockedInGroup = levelsInGroup.find((l) =>
+      progress.unlockedLevels.includes(l.id)
+    );
+    if (firstUnlockedInGroup) {
+      handleSelectLevel(firstUnlockedInGroup.id);
+    }
   };
 
   const handleUpdateSettings = (patch: Partial<AppSettings>) => {
@@ -307,7 +325,7 @@ export function App() {
           {/* Top row: Brand + Quick Studio Controls */}
           <div className="flex flex-wrap items-center justify-between gap-2.5">
             <div className="flex items-center gap-3">
-              <div className="flex h-9 w-9 items-center justify-center rounded-2xl bg-gradient-to-br from-stone-900 to-stone-700 text-saffron-300 shadow-sm ring-1 ring-white/10">
+              <div className="flex h-9 w-9 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-600 via-cyan-600 to-indigo-600 text-amber-200 shadow-md ring-1 ring-white/30">
                 <Music className="h-4.5 w-4.5" />
               </div>
               <div className="flex items-center gap-2.5">
@@ -442,8 +460,8 @@ export function App() {
                       onClick={() => setViewMode(nav.id)}
                       className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${
                         active
-                          ? 'bg-ink text-cream shadow-sm'
-                          : 'text-stone-600 hover:bg-sand/70 hover:text-ink'
+                          ? 'bg-gradient-to-r from-teal-600 to-cyan-600 text-white shadow-sm'
+                          : 'text-slate-600 hover:bg-teal-50 hover:text-teal-800'
                       }`}
                     >
                       <Icon className="h-3.5 w-3.5" />
@@ -582,22 +600,22 @@ export function App() {
             </div>
 
             {/* Grouped Learning Path Tabs: Foundation | Alankars | Raags */}
-            <div className="mt-4 grid grid-cols-3 gap-1 rounded-xl bg-sand p-1 text-[11px] font-semibold">
+            <div className="mt-4 grid grid-cols-3 gap-1 rounded-xl bg-teal-50/80 p-1 text-[11px] font-semibold">
               {(
                 [
-                  { id: 'basics', label: 'Foundation' },
-                  { id: 'alankar', label: 'Alankars' },
-                  { id: 'raga', label: 'Raags' },
-                ] as { id: PathGroup; label: string }[]
+                  { id: 'basics', label: 'Foundation', activeClass: 'bg-teal-600 text-white' },
+                  { id: 'alankar', label: 'Alankars', activeClass: 'bg-indigo-600 text-white' },
+                  { id: 'raga', label: 'Raags', activeClass: 'bg-rose-600 text-white' },
+                ] as { id: PathGroup; label: string; activeClass: string }[]
               ).map((grp) => (
                 <button
                   key={grp.id}
                   type="button"
-                  onClick={() => setPathGroup(grp.id)}
+                  onClick={() => handleSelectPathGroup(grp.id)}
                   className={`rounded-lg py-1.5 transition ${
                     pathGroup === grp.id
-                      ? 'bg-ink text-cream shadow-sm'
-                      : 'text-stone-600 hover:text-ink'
+                      ? `${grp.activeClass} shadow-sm`
+                      : 'text-slate-600 hover:text-ink'
                   }`}
                 >
                   {grp.label}
