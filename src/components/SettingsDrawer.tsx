@@ -1,9 +1,14 @@
 import { useRef, useState } from 'react';
-import { Download, RotateCcw, Upload, X } from 'lucide-react';
+import { CloudDownload, CloudUpload, Download, RotateCcw, Upload, X } from 'lucide-react';
 import { AppSettings, ProgressState, TolerancePreset } from '../core/types';
 import { TOLERANCE_CENTS } from '../core/swara';
 import { BANSURI_SCALES } from '../instruments/bansuri/scales';
-import { exportBackupJson, importBackupJson } from '../storage/localStore';
+import {
+  createGitHubGistProvider,
+  loadGistConfig,
+  saveGistConfig,
+} from '../storage/cloudSync';
+import { exportBackupJson, importBackupJson, saveProgress, saveSettings } from '../storage/localStore';
 
 interface SettingsDrawerProps {
   open: boolean;
@@ -26,8 +31,55 @@ export function SettingsDrawer({
 }: SettingsDrawerProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [backupMsg, setBackupMsg] = useState<string | null>(null);
+  const [gistToken, setGistToken] = useState(() => loadGistConfig().token);
+  const [gistId, setGistId] = useState(() => loadGistConfig().gistId);
+  const [syncing, setSyncing] = useState(false);
 
   if (!open) return null;
+
+  const handleGistPush = async () => {
+    setSyncing(true);
+    setBackupMsg(null);
+    try {
+      const cfg = { token: gistToken.trim(), gistId: gistId.trim() };
+      saveGistConfig(cfg);
+      const provider = createGitHubGistProvider(cfg);
+      const result = await provider.save({
+        app: 'SwaraVadana',
+        schemaVersion: 1,
+        updatedAt: new Date().toISOString(),
+        progress,
+        settings,
+      });
+      if (result.id) setGistId(result.id);
+      setBackupMsg(result.message);
+    } catch (err) {
+      setBackupMsg(err instanceof Error ? err.message : 'GitHub Gist push failed.');
+    } finally {
+      setSyncing(false);
+    }
+  };
+
+  const handleGistPull = async () => {
+    setSyncing(true);
+    setBackupMsg(null);
+    try {
+      const cfg = { token: gistToken.trim(), gistId: gistId.trim() };
+      saveGistConfig(cfg);
+      const provider = createGitHubGistProvider(cfg);
+      const payload = await provider.load();
+      if (payload) {
+        saveProgress(payload.progress);
+        saveSettings(payload.settings);
+        onRestoreBackup(payload.progress, payload.settings);
+        setBackupMsg('Restored latest backup from GitHub Gist!');
+      }
+    } catch (err) {
+      setBackupMsg(err instanceof Error ? err.message : 'GitHub Gist pull failed.');
+    } finally {
+      setSyncing(false);
+    }
+  };
 
   const handleExport = () => {
     const json = exportBackupJson(progress, settings);
@@ -210,6 +262,50 @@ export function SettingsDrawer({
                 onChange={handleImport}
                 className="hidden"
               />
+            </div>
+
+            {/* GitHub Gist Cloud Sync */}
+            <div className="mt-4 space-y-2 border-t border-sand pt-3">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-stone-400">
+                GitHub Gist Sync (optional)
+              </span>
+              <input
+                type="password"
+                value={gistToken}
+                onChange={(e) => setGistToken(e.target.value)}
+                placeholder="GitHub PAT (gist scope)"
+                className="w-full rounded-lg border border-sand bg-cream px-3 py-1.5 text-xs focus:border-saffron-400 focus:outline-none"
+              />
+              <input
+                type="text"
+                value={gistId}
+                onChange={(e) => setGistId(e.target.value)}
+                placeholder="Gist ID (auto-filled on first push)"
+                className="w-full rounded-lg border border-sand bg-cream px-3 py-1.5 font-mono text-xs focus:border-saffron-400 focus:outline-none"
+              />
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  disabled={syncing}
+                  onClick={handleGistPush}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-saffron-500 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-saffron-600 disabled:opacity-60"
+                >
+                  <CloudUpload className="h-3.5 w-3.5" />
+                  {syncing ? 'Syncing…' : 'Push to Gist'}
+                </button>
+                <button
+                  type="button"
+                  disabled={syncing}
+                  onClick={handleGistPull}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-bamboo-300/60 bg-white px-3 py-1.5 text-xs font-semibold text-ink transition hover:bg-sand disabled:opacity-60"
+                >
+                  <CloudDownload className="h-3.5 w-3.5" />
+                  Pull from Gist
+                </button>
+              </div>
+              <p className="text-[10px] text-stone-400">
+                Google Drive AppData sync can plug into the same adapter once an OAuth client ID is set.
+              </p>
             </div>
             {backupMsg && <p className="mt-2 text-xs font-medium text-jade-700">{backupMsg}</p>}
           </section>

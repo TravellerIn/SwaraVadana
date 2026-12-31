@@ -23,6 +23,7 @@ import { tanpura } from './audio/tanpura';
 import { BansuriDiagram } from './components/BansuriDiagram';
 import { ContinuousFlowRunner } from './components/ContinuousFlowRunner';
 import { DigitalBansuriView } from './components/DigitalBansuriView';
+import { GuitarStudioView } from './components/GuitarStudioView';
 import { HistoryView } from './components/HistoryView';
 import { PitchMeter } from './components/PitchMeter';
 import { SettingsDrawer } from './components/SettingsDrawer';
@@ -312,9 +313,18 @@ export function App() {
                 <h1 className="font-display text-xl font-semibold tracking-tight text-ink">
                   SwaraVadana
                 </h1>
-                <span className="hidden rounded-full bg-bamboo-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-bamboo-700 sm:inline-block">
-                  Bansuri · Phase 1
-                </span>
+                <button
+                  type="button"
+                  onClick={() =>
+                    handleUpdateSettings({
+                      instrument: settings.instrument === 'bansuri' ? 'guitar' : 'bansuri',
+                    })
+                  }
+                  className="hidden rounded-full bg-bamboo-100 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-bamboo-700 transition hover:bg-saffron-100 hover:text-saffron-700 sm:inline-block"
+                  title="Switch between Bansuri and Guitar Preview"
+                >
+                  {settings.instrument === 'guitar' ? 'Guitar · Switch to Bansuri' : 'Bansuri · Try Guitar'}
+                </button>
               </div>
               <p className="text-[11px] text-stone-500">
                 Hindustani Flute Studio · Guitar coming in Phase N
@@ -444,7 +454,17 @@ export function App() {
       </header>
 
       {/* Main Content Layout */}
-      {viewMode === 'today' ? (
+      {settings.instrument === 'guitar' ? (
+        <main className="mx-auto max-w-5xl px-4 py-6 sm:px-6">
+          <GuitarStudioView
+            listening={listening}
+            reading={reading}
+            micError={micError}
+            onToggleListen={toggleListen}
+            onBackToBansuri={() => handleUpdateSettings({ instrument: 'bansuri' })}
+          />
+        </main>
+      ) : viewMode === 'today' ? (
         <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
           <TodayView
             progress={progress}
