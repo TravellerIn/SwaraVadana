@@ -101,7 +101,7 @@ export function TodayView({
   return (
     <div className="space-y-6">
       {/* Hero Daily Riyaz Banner */}
-      <div className="grid grid-cols-1 gap-5 rounded-3xl border border-bamboo-300/40 bg-white/95 p-6 shadow-soft md:grid-cols-[1fr_auto] md:items-center">
+      <div className="animate-fade-in grid grid-cols-1 gap-5 rounded-3xl border border-stone-200/70 bg-gradient-to-br from-white via-[#FFFBF5] to-[#FFF2DC] p-6 shadow-[0_16px_48px_-20px_rgba(28,25,23,0.16)] md:grid-cols-[1fr_auto] md:items-center sm:p-7">
         <div>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-saffron-100 px-3 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-saffron-700">
             <Flame className="h-3.5 w-3.5" />
@@ -172,7 +172,7 @@ export function TodayView({
         <button
           type="button"
           onClick={onOpenClarity}
-          className="flex flex-col rounded-2xl border border-sand bg-white/90 p-5 text-left shadow-soft transition hover:border-saffron-400"
+          className="group flex flex-col rounded-3xl border border-stone-200/70 bg-white/90 p-5 text-left shadow-soft transition-all hover:-translate-y-0.5 hover:border-saffron-400 hover:shadow-card"
         >
           <div className="flex items-center justify-between">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-saffron-100 text-saffron-700">
@@ -200,7 +200,7 @@ export function TodayView({
         <button
           type="button"
           onClick={() => onContinueLesson(nextLevel.id)}
-          className="flex flex-col rounded-2xl border border-sand bg-white/90 p-5 text-left shadow-soft transition hover:border-saffron-400"
+          className="group flex flex-col rounded-3xl border border-stone-200/70 bg-white/90 p-5 text-left shadow-soft transition-all hover:-translate-y-0.5 hover:border-saffron-400 hover:shadow-card"
         >
           <div className="flex items-center justify-between">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-ink text-saffron-300">
@@ -222,7 +222,7 @@ export function TodayView({
         <button
           type="button"
           onClick={onOpenTaal}
-          className="flex flex-col rounded-2xl border border-sand bg-white/90 p-5 text-left shadow-soft transition hover:border-saffron-400"
+          className="group flex flex-col rounded-3xl border border-stone-200/70 bg-white/90 p-5 text-left shadow-soft transition-all hover:-translate-y-0.5 hover:border-saffron-400 hover:shadow-card"
         >
           <div className="flex items-center justify-between">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-jade-100 text-jade-700">

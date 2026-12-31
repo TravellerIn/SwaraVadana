@@ -300,17 +300,18 @@ export function App() {
   const totalExercisesInApp = BANSURI_CURRICULUM.reduce((acc, l) => acc + l.exercises.length, 0);
 
   return (
-    <div className="min-h-screen bg-cream text-ink">
-      {/* Top Studio Header */}
-      <header className="sticky top-0 z-30 border-b border-bamboo-300/35 bg-cream/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-ink text-saffron-300 shadow-sm">
-              <Music className="h-5 w-5" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="font-display text-xl font-semibold tracking-tight text-ink">
+    <div className="min-h-screen text-ink">
+      {/* Top Studio Header — Modern frosted floating bar */}
+      <header className="studio-glass sticky top-0 z-30">
+        <div className="mx-auto flex max-w-7xl flex-col gap-2.5 px-4 py-3 sm:px-6">
+          {/* Top row: Brand + Quick Studio Controls */}
+          <div className="flex flex-wrap items-center justify-between gap-2.5">
+            <div className="flex items-center gap-3">
+              <div className="flex h-9 w-9 items-center justify-center rounded-2xl bg-gradient-to-br from-stone-900 to-stone-700 text-saffron-300 shadow-sm ring-1 ring-white/10">
+                <Music className="h-4.5 w-4.5" />
+              </div>
+              <div className="flex items-center gap-2.5">
+                <h1 className="font-display text-lg font-semibold tracking-tight text-ink sm:text-xl">
                   SwaraVadana
                 </h1>
                 <button
@@ -320,136 +321,139 @@ export function App() {
                       instrument: settings.instrument === 'bansuri' ? 'guitar' : 'bansuri',
                     })
                   }
-                  className="hidden rounded-full bg-bamboo-100 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-bamboo-700 transition hover:bg-saffron-100 hover:text-saffron-700 sm:inline-block"
+                  className="hidden rounded-full border border-bamboo-300/60 bg-white/80 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-bamboo-700 transition hover:border-saffron-400 hover:bg-saffron-50 hover:text-saffron-700 sm:inline-block"
                   title="Switch between Bansuri and Guitar Preview"
                 >
                   {settings.instrument === 'guitar' ? 'Guitar · Switch to Bansuri' : 'Bansuri · Try Guitar'}
                 </button>
               </div>
-              <p className="text-[11px] text-stone-500">
-                Hindustani Flute Studio · Guitar coming in Phase N
-              </p>
             </div>
-          </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            {/* Primary studio nav pills */}
-            <nav className="flex items-center rounded-full border border-bamboo-300/50 bg-sand/70 p-0.5">
-              {[
-                { id: 'today' as ViewMode, label: 'Today', icon: CalendarCheck },
-                { id: 'lessons' as ViewMode, label: 'Path', icon: GraduationCap },
-                { id: 'songs' as ViewMode, label: 'Songs', icon: Music2 },
-                { id: 'clarity' as ViewMode, label: 'Swar Clarity', icon: Sparkles },
-                { id: 'taal' as ViewMode, label: 'Taal & Drone', icon: CircleDot },
-                { id: 'sandbox' as ViewMode, label: 'Bansuri', icon: Music },
-                { id: 'tuner' as ViewMode, label: 'Tuner', icon: Gauge },
-                { id: 'history' as ViewMode, label: 'History', icon: History },
-              ].map((nav) => {
-                const Icon = nav.icon;
-                const active = viewMode === nav.id;
-                return (
+            <div className="flex flex-wrap items-center gap-2">
+              {/* 3-way Script Toggle: Sa / सा / CDE */}
+              <div
+                className="flex items-center rounded-full border border-stone-200/80 bg-white/85 p-0.5 text-[11px] font-semibold shadow-sm"
+                role="group"
+                aria-label="Notation script"
+              >
+                {(
+                  [
+                    { id: 'sargam', label: 'Sa' },
+                    { id: 'devanagari', label: 'सा' },
+                    { id: 'western', label: 'CDE' },
+                  ] as { id: ScriptMode; label: string }[]
+                ).map((mode) => (
                   <button
-                    key={nav.id}
+                    key={mode.id}
                     type="button"
-                    onClick={() => setViewMode(nav.id)}
-                    className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition ${
-                      active
-                        ? 'bg-ink text-cream shadow-sm'
+                    onClick={() => handleUpdateSettings({ scriptMode: mode.id })}
+                    className={`rounded-full px-2.5 py-1 transition ${
+                      settings.scriptMode === mode.id
+                        ? 'bg-saffron-500 text-white shadow-sm'
                         : 'text-stone-600 hover:text-ink'
                     }`}
                   >
-                    <Icon className="h-3.5 w-3.5" />
-                    <span className="hidden md:inline">{nav.label}</span>
+                    {mode.label}
                   </button>
-                );
-              })}
-            </nav>
+                ))}
+              </div>
 
-            {/* 3-way Script Toggle: Sa / सा / CDE */}
-            <div
-              className="flex items-center rounded-full border border-bamboo-300/60 bg-white p-0.5 text-[11px] font-semibold"
-              role="group"
-              aria-label="Notation script"
-            >
-              {(
-                [
-                  { id: 'sargam', label: 'Sa' },
-                  { id: 'devanagari', label: 'सा' },
-                  { id: 'western', label: 'CDE' },
-                ] as { id: ScriptMode; label: string }[]
-              ).map((mode) => (
-                <button
-                  key={mode.id}
-                  type="button"
-                  onClick={() => handleUpdateSettings({ scriptMode: mode.id })}
-                  className={`rounded-full px-2.5 py-1 transition ${
-                    settings.scriptMode === mode.id
-                      ? 'bg-saffron-500 text-white'
-                      : 'text-stone-600 hover:text-ink'
-                  }`}
-                >
-                  {mode.label}
-                </button>
-              ))}
+              {/* Base scale quick picker */}
+              <select
+                value={settings.scaleId}
+                onChange={(e) =>
+                  handleUpdateSettings({ scaleId: e.target.value, customSaHz: null })
+                }
+                className="rounded-full border border-stone-200/80 bg-white/85 px-3 py-1.5 text-xs font-semibold text-ink shadow-sm transition hover:border-bamboo-300 focus:border-saffron-500 focus:outline-none"
+                aria-label="Select bansuri scale"
+              >
+                {BANSURI_SCALES.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.label}
+                  </option>
+                ))}
+              </select>
+
+              {/* Tanpura drone toggle */}
+              <button
+                type="button"
+                onClick={() => handleUpdateSettings({ droneEnabled: !settings.droneEnabled })}
+                className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold shadow-sm transition ${
+                  settings.droneEnabled
+                    ? 'bg-gradient-to-r from-saffron-500 to-amber-500 text-white'
+                    : 'border border-stone-200/80 bg-white/85 text-ink hover:border-saffron-300 hover:bg-saffron-50'
+                }`}
+              >
+                <Radio className={`h-3.5 w-3.5 ${settings.droneEnabled ? 'animate-pulse' : ''}`} />
+                <span className="hidden md:inline">Tanpura</span> {settings.droneEnabled ? 'On' : 'Off'}
+              </button>
+
+              {/* Streak & live practice timer badge */}
+              <div
+                className={`hidden items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold sm:inline-flex ${
+                  listening
+                    ? 'bg-jade-100 text-jade-700 ring-1 ring-jade-400/40'
+                    : 'bg-sand/80 text-bamboo-700'
+                }`}
+                title="Daily practice timer & streak"
+              >
+                <Flame className={`h-3.5 w-3.5 ${listening ? 'text-jade-600' : 'text-saffron-600'}`} />
+                <span className="font-mono">
+                  {Math.floor(practiceSecondsToday / 60)}:
+                  {Math.floor(practiceSecondsToday % 60)
+                    .toString()
+                    .padStart(2, '0')}
+                </span>
+                <span className="opacity-50">·</span>
+                <span>{progress.streakDays}d</span>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setSettingsOpen(true)}
+                className="rounded-full border border-stone-200/80 bg-white/85 p-2 text-ink shadow-sm transition hover:bg-sand"
+                aria-label="Open studio settings"
+              >
+                <Settings className="h-4 w-4" />
+              </button>
             </div>
-
-            {/* Base scale quick picker */}
-            <select
-              value={settings.scaleId}
-              onChange={(e) =>
-                handleUpdateSettings({ scaleId: e.target.value, customSaHz: null })
-              }
-              className="rounded-full border border-bamboo-300/60 bg-white px-3 py-1.5 text-xs font-semibold text-ink focus:border-saffron-500 focus:outline-none"
-              aria-label="Select bansuri scale"
-            >
-              {BANSURI_SCALES.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.label}
-                </option>
-              ))}
-            </select>
-
-            {/* Tanpura drone toggle */}
-            <button
-              type="button"
-              onClick={() => handleUpdateSettings({ droneEnabled: !settings.droneEnabled })}
-              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
-                settings.droneEnabled
-                  ? 'bg-saffron-500 text-white shadow-sm'
-                  : 'border border-bamboo-300/60 bg-white text-ink hover:bg-saffron-50'
-              }`}
-            >
-              <Radio className={`h-3.5 w-3.5 ${settings.droneEnabled ? 'animate-pulse' : ''}`} />
-              <span className="hidden md:inline">Tanpura</span> {settings.droneEnabled ? 'On' : 'Off'}
-            </button>
-
-            {/* Streak & live practice timer badge */}
-            <div
-              className={`hidden items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold xl:inline-flex ${
-                listening ? 'bg-jade-100 text-jade-700' : 'bg-sand text-bamboo-700'
-              }`}
-              title="Daily practice timer & streak"
-            >
-              <Flame className={`h-3.5 w-3.5 ${listening ? 'text-jade-600' : 'text-saffron-600'}`} />
-              <span className="font-mono">
-                {Math.floor(practiceSecondsToday / 60)}:
-                {Math.floor(practiceSecondsToday % 60)
-                  .toString()
-                  .padStart(2, '0')}
-              </span>
-              <span className="opacity-60">·</span>
-              <span>{progress.streakDays}d</span>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setSettingsOpen(true)}
-              className="rounded-full border border-bamboo-300/60 bg-white p-2 text-ink transition hover:bg-sand"
-              aria-label="Open studio settings"
-            >
-              <Settings className="h-4 w-4" />
-            </button>
           </div>
+
+          {/* Second row: Sleek floating navigation rail (Bansuri mode) */}
+          {settings.instrument === 'bansuri' && (
+            <nav className="strip-scroll flex items-center gap-1 overflow-x-auto pb-0.5">
+              <div className="inline-flex items-center gap-0.5 rounded-full border border-stone-200/70 bg-white/75 p-1 shadow-sm">
+                {[
+                  { id: 'today' as ViewMode, label: 'Today', icon: CalendarCheck },
+                  { id: 'lessons' as ViewMode, label: 'Path', icon: GraduationCap },
+                  { id: 'songs' as ViewMode, label: 'Songs', icon: Music2 },
+                  { id: 'clarity' as ViewMode, label: 'Swar Clarity', icon: Sparkles },
+                  { id: 'taal' as ViewMode, label: 'Taal & Drone', icon: CircleDot },
+                  { id: 'sandbox' as ViewMode, label: 'Digital Bansuri', icon: Music },
+                  { id: 'tuner' as ViewMode, label: 'Tuner', icon: Gauge },
+                  { id: 'history' as ViewMode, label: 'History', icon: History },
+                ].map((nav) => {
+                  const Icon = nav.icon;
+                  const active = viewMode === nav.id;
+                  return (
+                    <button
+                      key={nav.id}
+                      type="button"
+                      onClick={() => setViewMode(nav.id)}
+                      className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${
+                        active
+                          ? 'bg-ink text-cream shadow-sm'
+                          : 'text-stone-600 hover:bg-sand/70 hover:text-ink'
+                      }`}
+                    >
+                      <Icon className="h-3.5 w-3.5" />
+                      <span>{nav.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </nav>
+          )}
         </div>
       </header>
 
