@@ -11,6 +11,7 @@ import {
   History,
   Lock,
   Music,
+  Music2,
   Radio,
   Settings,
   Sparkles,
@@ -25,6 +26,7 @@ import { DigitalBansuriView } from './components/DigitalBansuriView';
 import { HistoryView } from './components/HistoryView';
 import { PitchMeter } from './components/PitchMeter';
 import { SettingsDrawer } from './components/SettingsDrawer';
+import { SongsView } from './components/SongsView';
 import { SwarClarityView } from './components/SwarClarityView';
 import { TaalStudioView } from './components/TaalStudioView';
 import { TodayView } from './components/TodayView';
@@ -49,7 +51,7 @@ import {
   saveSettings,
 } from './storage/localStore';
 
-type ViewMode = 'today' | 'lessons' | 'clarity' | 'taal' | 'sandbox' | 'tuner' | 'history';
+type ViewMode = 'today' | 'lessons' | 'songs' | 'clarity' | 'taal' | 'sandbox' | 'tuner' | 'history';
 type PathGroup = 'basics' | 'alankar' | 'raga';
 type TabId = 'intro' | 'notes' | 'flow';
 
@@ -326,6 +328,7 @@ export function App() {
               {[
                 { id: 'today' as ViewMode, label: 'Today', icon: CalendarCheck },
                 { id: 'lessons' as ViewMode, label: 'Path', icon: GraduationCap },
+                { id: 'songs' as ViewMode, label: 'Songs', icon: Music2 },
                 { id: 'clarity' as ViewMode, label: 'Swar Clarity', icon: Sparkles },
                 { id: 'taal' as ViewMode, label: 'Taal & Drone', icon: CircleDot },
                 { id: 'sandbox' as ViewMode, label: 'Bansuri', icon: Music },
@@ -459,6 +462,25 @@ export function App() {
             onOpenClarity={() => setViewMode('clarity')}
             onOpenTaal={() => setViewMode('taal')}
             onOpenTuner={() => setViewMode('tuner')}
+          />
+        </main>
+      ) : viewMode === 'songs' ? (
+        <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
+          <SongsView
+            saHz={effectiveSaHz}
+            scriptMode={settings.scriptMode}
+            toleranceCents={toleranceCents}
+            holdDurationMs={settings.holdDurationMs}
+            listening={listening}
+            reading={reading}
+            micError={micError}
+            progress={progress}
+            onToggleListen={toggleListen}
+            onCompleteSong={(songId, acc, sec, reps) =>
+              setProgress((prev) =>
+                recordExerciseCompletion(prev, 'songs', songId, acc, sec, reps).progress
+              )
+            }
           />
         </main>
       ) : viewMode === 'clarity' ? (

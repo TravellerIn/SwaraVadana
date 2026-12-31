@@ -3,6 +3,7 @@ import { Square, Volume2, Wind } from 'lucide-react';
 import { formatSwaraLabel, getSwara, getSwaraFrequency, getWesternNoteName } from '../core/swara';
 import { HoleState, ScriptMode } from '../core/types';
 import { getBansuriFingering } from '../instruments/bansuri/fingering';
+import { BANSURI_MEDIA_SLOTS } from '../instruments/bansuri/media';
 import { tanpura } from '../audio/tanpura';
 
 interface BansuriDiagramProps {
@@ -30,6 +31,7 @@ export function BansuriDiagram({
 }: BansuriDiagramProps) {
   const swara = getSwara(swaraId);
   const fingering = getBansuriFingering(swaraId);
+  const mediaSlot = BANSURI_MEDIA_SLOTS[swaraId] ?? (fingering.mediaUrl ? { url: fingering.mediaUrl, type: fingering.mediaType ?? 'gif' } : undefined);
   const freqHz = getSwaraFrequency(swaraId, saHz);
   const primaryLabel = formatSwaraLabel(swaraId, scriptMode, saHz);
   const westernLabel = getWesternNoteName(swaraId, saHz, true);
@@ -156,12 +158,12 @@ export function BansuriDiagram({
         </div>
       </div>
 
-      {/* Optional future GIF/video media slot */}
-      {fingering.mediaUrl ? (
+      {/* Optional future GIF/video media slot (configured in media.ts or fingering.ts) */}
+      {mediaSlot ? (
         <div className="mb-3 overflow-hidden rounded-xl border border-sand bg-cream">
-          {fingering.mediaType === 'video' ? (
+          {mediaSlot.type === 'video' ? (
             <video
-              src={fingering.mediaUrl}
+              src={mediaSlot.url}
               autoPlay
               loop
               muted
@@ -170,7 +172,7 @@ export function BansuriDiagram({
             />
           ) : (
             <img
-              src={fingering.mediaUrl}
+              src={mediaSlot.url}
               alt={`How to play ${swara.fullName} on bansuri`}
               className="h-44 w-full object-cover"
             />

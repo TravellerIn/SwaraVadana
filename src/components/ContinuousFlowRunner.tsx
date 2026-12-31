@@ -3,6 +3,7 @@ import { Award, CheckCircle2, Play, Repeat, RotateCcw, SkipForward, Square } fro
 import { formatSwaraLabel, getSwara, getSwaraFrequency } from '../core/swara';
 import { Exercise, PitchReading, ScriptMode } from '../core/types';
 import { BansuriDiagram } from './BansuriDiagram';
+import { NoteRollView } from './NoteRollView';
 import { PitchMeter } from './PitchMeter';
 import { tanpura } from '../audio/tanpura';
 
@@ -39,6 +40,7 @@ export function ContinuousFlowRunner({
   const [completedIndices, setCompletedIndices] = useState<number[]>([]);
   const [targetReps, setTargetReps] = useState<1 | 2 | 4>(1);
   const [completedReps, setCompletedReps] = useState(0);
+  const [displayMode, setDisplayMode] = useState<'roll' | 'strip'>('roll');
   const [holdProgress, setHoldProgress] = useState(0);
   const [finished, setFinished] = useState(false);
   const [startedAt, setStartedAt] = useState<number | null>(null);
@@ -391,44 +393,94 @@ export function ContinuousFlowRunner({
         </div>
       </div>
 
-      {/* Continuous note strip */}
-      <div className="strip-scroll flex items-center gap-2 overflow-x-auto rounded-2xl border border-sand bg-white/80 p-3">
-        {exercise.sequence.map((swaraId, idx) => {
-          const swara = getSwara(swaraId);
-          const isDone = completedIndices.includes(idx);
-          const isCurrent = !finished && idx === currentIndex;
-          const isSounding = playAlongIndex === idx;
-          const primary = formatSwaraLabel(swaraId, scriptMode, saHz);
-          return (
-            <button
-              key={`${swaraId}-${idx}`}
-              type="button"
-              onClick={() => {
-                if (!finished) {
-                  setCurrentIndex(idx);
-                  holdAccumMsRef.current = 0;
-                  setHoldProgress(0);
-                }
-                tanpura.playReferenceTone(getSwaraFrequency(swaraId, saHz), 0.7);
-              }}
-              className={`flex min-w-[54px] flex-col items-center justify-center rounded-xl border px-3 py-2 transition ${
-                isSounding
-                  ? 'scale-105 border-ink bg-ink text-cream shadow-md'
-                  : isDone
-                    ? 'border-jade-500/40 bg-jade-50 text-jade-700'
-                    : isCurrent
-                      ? 'scale-105 border-saffron-500 bg-saffron-50 text-saffron-700 shadow-sm ring-2 ring-saffron-200'
-                      : 'border-sand bg-cream/60 text-stone-500 hover:border-bamboo-300'
-              }`}
-            >
-              <span className="font-display text-lg font-semibold leading-none">{primary}</span>
-              <span className="mt-1 text-[10px] font-medium opacity-80">
-                {isDone ? '✓' : scriptMode === 'devanagari' ? swara.label : swara.devanagari}
-              </span>
-            </button>
-          );
-        })}
+      {/* View Mode Switcher: Note Roll (Piano Roll) vs Compact Strip */}
+      <div className="flex items-center justify-end gap-1 text-[11px] font-semibold">
+        <span className="mr-1 text-stone-400">View:</span>
+        {(
+          [
+            { id: 'roll', label: 'Note Roll' },
+            { id: 'strip', label: 'Compact Strip' },
+          ] as const
+        ).map((v) => (
+          <button
+            key={v.id}
+            type="button"
+            onClick={() => setDisplayMode(v.id)}
+            className={`rounded-full px-2.5 py-1 transition ${
+              displayMode === v.id
+                ? 'bg-ink text-cream'
+                : 'bg-sand text-stone-600 hover:bg-bamboo-100'
+            }`}
+          >
+            {v.label}
+          </button>
+        ))}
       </div>
+
+      {/* Note Roll OR Compact Note Strip */}
+      {displayMode === 'roll' ? (
+        <NoteRollView
+          sequence={exercise.sequence}
+          currentIndex={currentIndex}
+          completedIndices={completedIndices}
+          soundIndex={playAlongIndex}
+          saHz={saHz}
+          scriptMode={scriptMode}
+          listening={listening && !isPlayingAlong}
+          inTuneNow={Boolean(
+            !isPlayingAlong &&
+              reading?.closestSwara?.id === targetSwaraId &&
+              Math.abs(reading?.centsOff ?? 999) <= toleranceCents
+          )}
+          onSelectNote={(idx) => {
+            if (!finished) {
+              setCurrentIndex(idx);
+              holdAccumMsRef.current = 0;
+              setHoldProgress(0);
+            }
+            const id = exercise.sequence[idx];
+            if (id) tanpura.playReferenceTone(getSwaraFrequency(id, saHz), 0.7);
+          }}
+        />
+      ) : (
+        <div className="strip-scroll flex items-center gap-2 overflow-x-auto rounded-2xl border border-sand bg-white/80 p-3">
+          {exercise.sequence.map((swaraId, idx) => {
+            const swara = getSwara(swaraId);
+            const isDone = completedIndices.includes(idx);
+            const isCurrent = !finished && idx === currentIndex;
+            const isSounding = playAlongIndex === idx;
+            const primary = formatSwaraLabel(swaraId, scriptMode, saHz);
+            return (
+              <button
+                key={`${swaraId}-${idx}`}
+                type="button"
+                onClick={() => {
+                  if (!finished) {
+                    setCurrentIndex(idx);
+                    holdAccumMsRef.current = 0;
+                    setHoldProgress(0);
+                  }
+                  tanpura.playReferenceTone(getSwaraFrequency(swaraId, saHz), 0.7);
+                }}
+                className={`flex min-w-[54px] flex-col items-center justify-center rounded-xl border px-3 py-2 transition ${
+                  isSounding
+                    ? 'scale-105 border-ink bg-ink text-cream shadow-md'
+                    : isDone
+                      ? 'border-jade-500/40 bg-jade-50 text-jade-700'
+                      : isCurrent
+                        ? 'scale-105 border-saffron-500 bg-saffron-50 text-saffron-700 shadow-sm ring-2 ring-saffron-200'
+                        : 'border-sand bg-cream/60 text-stone-500 hover:border-bamboo-300'
+                }`}
+              >
+                <span className="font-display text-lg font-semibold leading-none">{primary}</span>
+                <span className="mt-1 text-[10px] font-medium opacity-80">
+                  {isDone ? '✓' : scriptMode === 'devanagari' ? swara.label : swara.devanagari}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       {/* Repetition Circles (GoSurila-style calm muscle-memory tracking) */}
       {targetReps > 1 && (

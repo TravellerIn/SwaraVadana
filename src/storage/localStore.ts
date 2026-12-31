@@ -1,5 +1,6 @@
 import { AppSettings, FlowTestRecord, PracticeTake, ProgressState } from '../core/types';
 import { BANSURI_CURRICULUM } from '../instruments/bansuri/curriculum';
+import { BANSURI_SONGS } from '../instruments/bansuri/songs';
 import { DEFAULT_SCALE_ID } from '../instruments/bansuri/scales';
 
 const PROGRESS_KEY = 'swaravadana.progress.v1';
@@ -162,6 +163,9 @@ export function recordExerciseCompletion(
       unlockedLevels.add(nextLevel.id);
       unlockedNewLevelId = nextLevel.id;
     }
+  } else if (levelId === 'songs') {
+    const song = BANSURI_SONGS.find((s) => s.id === exerciseId);
+    if (song) exerciseTitle = song.title;
   }
 
   const newTake: PracticeTake = {
