@@ -2,6 +2,11 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --ring-track: #ccfbf1;
+  --accent: #0d9488;
+}
+
 @layer base {
   body {
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
@@ -26,6 +31,10 @@
 }
 
 /* Lotus Theme — airy blush, lavender, and cream */
+[data-theme='lotus'] {
+  --ring-track: #fce7f3;
+  --accent: #db2777;
+}
 [data-theme='lotus'] body {
   background-color: #fdf4f8;
   background-image:
@@ -40,6 +49,10 @@
 }
 
 /* Forest Theme — restorative bamboo sage & morning mist */
+[data-theme='forest'] {
+  --ring-track: #d1fae5;
+  --accent: #059669;
+}
 [data-theme='forest'] body {
   background-color: #ebf5ef;
   background-image:
@@ -54,6 +67,10 @@
 }
 
 /* Midnight Theme — calm studio dark mode */
+[data-theme='midnight'] {
+  --ring-track: #1e293b;
+  --accent: #2dd4bf;
+}
 [data-theme='midnight'] body {
   background-color: #0b1220;
   background-image:
@@ -64,8 +81,28 @@
   color: #e2e8f0;
 }
 [data-theme='midnight'] .studio-glass {
-  background-color: rgba(11, 18, 32, 0.82);
+  background-color: rgba(11, 18, 32, 0.86);
   border-color: rgba(148, 163, 184, 0.16);
+}
+[data-theme='midnight'] .today-hero-card {
+  background: linear-gradient(135deg, rgba(13, 42, 52, 0.94) 0%, rgba(15, 23, 42, 0.96) 55%, rgba(22, 33, 62, 0.94) 100%) !important;
+  border-color: rgba(45, 212, 191, 0.25) !important;
+}
+[data-theme='midnight'] .text-teal-800,
+[data-theme='midnight'] .text-sky-800,
+[data-theme='midnight'] .text-jade-700,
+[data-theme='midnight'] .text-saffron-700 {
+  color: #5eead4 !important;
+}
+[data-theme='midnight'] .bg-sky-50\/90,
+[data-theme='midnight'] .bg-teal-100,
+[data-theme='midnight'] .bg-teal-50\/80 {
+  background-color: rgba(13, 148, 136, 0.22) !important;
+  border-color: rgba(45, 212, 191, 0.35) !important;
+}
+[data-theme='midnight'] .bg-gradient-to-r.from-teal-100.to-sky-100 {
+  background: rgba(13, 148, 136, 0.24) !important;
+  color: #99f6e4 !important;
 }
 [data-theme='midnight'] .bg-white,
 [data-theme='midnight'] .bg-white\/95,

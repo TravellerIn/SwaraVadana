@@ -101,7 +101,7 @@ export function TodayView({
   return (
     <div className="space-y-6">
       {/* Hero Daily Riyaz Banner */}
-      <div className="animate-fade-in grid grid-cols-1 gap-5 rounded-3xl border border-teal-200/70 bg-gradient-to-br from-teal-50/90 via-white to-sky-50/90 p-6 shadow-[0_18px_50px_-20px_rgba(13,148,136,0.2)] md:grid-cols-[1fr_auto] md:items-center sm:p-7">
+      <div className="today-hero-card animate-fade-in grid grid-cols-1 gap-5 rounded-3xl border border-teal-200/70 bg-gradient-to-br from-teal-50/90 via-white to-sky-50/90 p-6 shadow-[0_18px_50px_-20px_rgba(13,148,136,0.2)] md:grid-cols-[1fr_auto] md:items-center sm:p-7">
         <div>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-teal-100 to-sky-100 px-3 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-teal-800 ring-1 ring-teal-300/60">
             <Flame className="h-3.5 w-3.5 text-teal-600" />
@@ -140,13 +140,20 @@ export function TodayView({
         <div className="flex flex-col items-center justify-center rounded-2xl border border-sand bg-cream/70 px-6 py-4">
           <div className="relative h-32 w-32">
             <svg viewBox="0 0 128 128" className="h-full w-full -rotate-90">
-              <circle cx="64" cy="64" r={radius} fill="none" stroke="#EFE3CB" strokeWidth="10" />
               <circle
                 cx="64"
                 cy="64"
                 r={radius}
                 fill="none"
-                stroke={dailyGoalPct >= 100 ? '#10B981' : '#0D9488'}
+                stroke="var(--ring-track)"
+                strokeWidth="10"
+              />
+              <circle
+                cx="64"
+                cy="64"
+                r={radius}
+                fill="none"
+                stroke={dailyGoalPct >= 100 ? '#10B981' : 'var(--accent)'}
                 strokeWidth="10"
                 strokeLinecap="round"
                 strokeDasharray={circumference}

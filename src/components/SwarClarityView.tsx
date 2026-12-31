@@ -322,7 +322,7 @@ export function SwarClarityView({
                   cy="100"
                   r={radius}
                   fill="none"
-                  stroke="#F2EAE0"
+                  stroke="var(--ring-track)"
                   strokeWidth="12"
                 />
                 <circle
@@ -330,7 +330,7 @@ export function SwarClarityView({
                   cy="100"
                   r={radius}
                   fill="none"
-                  stroke={inTuneNow ? '#10B981' : '#0D9488'}
+                  stroke={inTuneNow ? '#10B981' : 'var(--accent)'}
                   strokeWidth="12"
                   strokeLinecap="round"
                   strokeDasharray={circumference}
