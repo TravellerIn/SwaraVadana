@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { Award, CheckCircle2, Play, RotateCcw, SkipForward } from 'lucide-react';
-import { getSwara, getSwaraFrequency } from '../core/swara';
-import { Exercise, PitchReading } from '../core/types';
+import { Award, CheckCircle2, Play, Repeat, RotateCcw, SkipForward, Square } from 'lucide-react';
+import { formatSwaraLabel, getSwara, getSwaraFrequency } from '../core/swara';
+import { Exercise, PitchReading, ScriptMode } from '../core/types';
 import { BansuriDiagram } from './BansuriDiagram';
 import { PitchMeter } from './PitchMeter';
 import { tanpura } from '../audio/tanpura';
@@ -9,6 +9,7 @@ import { tanpura } from '../audio/tanpura';
 interface ContinuousFlowRunnerProps {
   exercise: Exercise;
   saHz: number;
+  scriptMode: ScriptMode;
   toleranceCents: number;
   holdDurationMs: number;
   listening: boolean;
@@ -23,6 +24,7 @@ interface ContinuousFlowRunnerProps {
 export function ContinuousFlowRunner({
   exercise,
   saHz,
+  scriptMode,
   toleranceCents,
   holdDurationMs,
   listening,
@@ -42,12 +44,35 @@ export function ContinuousFlowRunner({
   const [offNoteTicks, setOffNoteTicks] = useState(0);
   const [inTuneTicks, setInTuneTicks] = useState(0);
 
+  // Interactive Play-Along state (0.5x - 2.0x tempo + loop)
+  const [isPlayingAlong, setIsPlayingAlong] = useState(false);
+  const [playAlongIndex, setPlayAlongIndex] = useState<number | null>(null);
+  const [tempoMultiplier, setTempoMultiplier] = useState(1);
+  const [loopEnabled, setLoopEnabled] = useState(false);
+  const playTimerRef = useRef<number | null>(null);
+  const playIdxRef = useRef(0);
+  const tempoRef = useRef(tempoMultiplier);
+  const loopRef = useRef(loopEnabled);
+  tempoRef.current = tempoMultiplier;
+  loopRef.current = loopEnabled;
+
   const holdAccumMsRef = useRef(0);
   const lastFrameRef = useRef<number | null>(null);
   const cooldownUntilRef = useRef(0);
 
+  const stopPlayAlong = () => {
+    if (playTimerRef.current !== null) {
+      clearTimeout(playTimerRef.current);
+      playTimerRef.current = null;
+    }
+    setIsPlayingAlong(false);
+    setPlayAlongIndex(null);
+    playIdxRef.current = 0;
+  };
+
   // Reset whenever the exercise changes
   useEffect(() => {
+    stopPlayAlong();
     setCurrentIndex(0);
     setCompletedIndices([]);
     setHoldProgress(0);
@@ -61,7 +86,16 @@ export function ContinuousFlowRunner({
     cooldownUntilRef.current = 0;
   }, [exercise.id]);
 
+  // Clean up timer on unmount
+  useEffect(() => {
+    return () => {
+      if (playTimerRef.current !== null) clearTimeout(playTimerRef.current);
+    };
+  }, []);
+
   const targetSwaraId = finished ? undefined : exercise.sequence[currentIndex];
+  const baseBpm = exercise.tempoBpm ?? 66;
+  const effectiveBpm = Math.round(baseBpm * tempoMultiplier);
 
   // Continuous pitch evaluation loop
   useEffect(() => {
@@ -94,7 +128,6 @@ export function ContinuousFlowRunner({
       setHoldProgress(progress);
 
       if (holdAccumMsRef.current >= holdDurationMs) {
-        // Mark this note correct and move continuously to the next!
         holdAccumMsRef.current = 0;
         setHoldProgress(0);
         cooldownUntilRef.current = now + 220;
@@ -116,7 +149,6 @@ export function ContinuousFlowRunner({
         }
       }
     } else if (reading) {
-      // Gentle decay so brief breath wobble doesn't reset progress harshly
       holdAccumMsRef.current = Math.max(0, holdAccumMsRef.current - dt * 0.5);
       setHoldProgress(Math.min(1, holdAccumMsRef.current / holdDurationMs));
       setOffNoteTicks((t) => t + 1);
@@ -140,6 +172,7 @@ export function ContinuousFlowRunner({
   ]);
 
   const handleReset = () => {
+    stopPlayAlong();
     setCurrentIndex(0);
     setCompletedIndices([]);
     setHoldProgress(0);
@@ -167,13 +200,35 @@ export function ContinuousFlowRunner({
     }
   };
 
-  const handlePlayPreviewSequence = () => {
-    const stepMs = exercise.tempoBpm ? Math.round(60000 / exercise.tempoBpm) : 680;
-    exercise.sequence.forEach((swaraId, i) => {
-      window.setTimeout(() => {
-        tanpura.playReferenceTone(getSwaraFrequency(swaraId, saHz), (stepMs / 1000) * 0.9);
-      }, i * stepMs);
-    });
+  const togglePlayAlong = () => {
+    if (isPlayingAlong) {
+      stopPlayAlong();
+      return;
+    }
+    setIsPlayingAlong(true);
+    playIdxRef.current = 0;
+
+    const scheduleNext = () => {
+      const idx = playIdxRef.current;
+      if (idx >= exercise.sequence.length) {
+        if (loopRef.current) {
+          playIdxRef.current = 0;
+          scheduleNext();
+        } else {
+          stopPlayAlong();
+        }
+        return;
+      }
+
+      const swaraId = exercise.sequence[idx];
+      const stepMs = Math.round(60000 / Math.max(25, baseBpm * tempoRef.current));
+      setPlayAlongIndex(idx);
+      tanpura.playReferenceTone(getSwaraFrequency(swaraId, saHz), (stepMs / 1000) * 0.88);
+      playIdxRef.current = idx + 1;
+      playTimerRef.current = window.setTimeout(scheduleNext, stepMs);
+    };
+
+    scheduleNext();
   };
 
   const accuracyPct =
@@ -205,14 +260,6 @@ export function ContinuousFlowRunner({
         <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={handlePlayPreviewSequence}
-            className="inline-flex items-center gap-1.5 rounded-full border border-bamboo-300/60 bg-white px-3 py-1.5 text-xs font-medium text-ink transition hover:border-saffron-400 hover:bg-saffron-50"
-          >
-            <Play className="h-3.5 w-3.5 text-saffron-600" />
-            Hear Flow
-          </button>
-          <button
-            type="button"
             onClick={handleReset}
             className="inline-flex items-center gap-1.5 rounded-full border border-stone-200 bg-white px-3 py-1.5 text-xs font-medium text-stone-600 transition hover:bg-sand"
           >
@@ -233,12 +280,69 @@ export function ContinuousFlowRunner({
         </div>
       </div>
 
+      {/* Play-along Tempo & Loop Transport Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-bamboo-300/35 bg-cream/70 px-4 py-2.5">
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={togglePlayAlong}
+            className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+              isPlayingAlong
+                ? 'bg-saffron-600 text-white shadow-sm hover:bg-saffron-700'
+                : 'bg-ink text-cream hover:bg-stone-800'
+            }`}
+          >
+            {isPlayingAlong ? (
+              <>
+                <Square className="h-3 w-3 fill-current" /> Stop Guide
+              </>
+            ) : (
+              <>
+                <Play className="h-3 w-3 fill-current" /> Play Along
+              </>
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setLoopEnabled((v) => !v)}
+            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
+              loopEnabled
+                ? 'border-saffron-500 bg-saffron-100 text-saffron-700'
+                : 'border-bamboo-300/50 bg-white text-stone-600 hover:bg-sand'
+            }`}
+          >
+            <Repeat className="h-3.5 w-3.5" />
+            Loop {loopEnabled ? 'On' : 'Off'}
+          </button>
+        </div>
+
+        <div className="flex items-center gap-3">
+          <span className="text-xs font-medium text-stone-500">Tempo</span>
+          <input
+            type="range"
+            min={0.5}
+            max={2}
+            step={0.1}
+            value={tempoMultiplier}
+            onChange={(e) => setTempoMultiplier(Number(e.target.value))}
+            className="w-28 accent-saffron-500 sm:w-36"
+            aria-label="Play-along tempo multiplier"
+          />
+          <span className="min-w-[78px] text-right font-mono text-xs font-semibold text-ink">
+            {tempoMultiplier.toFixed(1)}× · {effectiveBpm}
+          </span>
+        </div>
+      </div>
+
       {/* Continuous note strip */}
       <div className="strip-scroll flex items-center gap-2 overflow-x-auto rounded-2xl border border-sand bg-white/80 p-3">
         {exercise.sequence.map((swaraId, idx) => {
           const swara = getSwara(swaraId);
           const isDone = completedIndices.includes(idx);
           const isCurrent = !finished && idx === currentIndex;
+          const isSounding = playAlongIndex === idx;
+          const primary = formatSwaraLabel(swaraId, scriptMode, saHz);
           return (
             <button
               key={`${swaraId}-${idx}`}
@@ -249,18 +353,21 @@ export function ContinuousFlowRunner({
                   holdAccumMsRef.current = 0;
                   setHoldProgress(0);
                 }
+                tanpura.playReferenceTone(getSwaraFrequency(swaraId, saHz), 0.7);
               }}
               className={`flex min-w-[54px] flex-col items-center justify-center rounded-xl border px-3 py-2 transition ${
-                isDone
-                  ? 'border-jade-500/40 bg-jade-50 text-jade-700'
-                  : isCurrent
-                    ? 'scale-105 border-saffron-500 bg-saffron-50 text-saffron-700 shadow-sm ring-2 ring-saffron-200'
-                    : 'border-sand bg-cream/60 text-stone-500 hover:border-bamboo-300'
+                isSounding
+                  ? 'scale-105 border-ink bg-ink text-cream shadow-md'
+                  : isDone
+                    ? 'border-jade-500/40 bg-jade-50 text-jade-700'
+                    : isCurrent
+                      ? 'scale-105 border-saffron-500 bg-saffron-50 text-saffron-700 shadow-sm ring-2 ring-saffron-200'
+                      : 'border-sand bg-cream/60 text-stone-500 hover:border-bamboo-300'
               }`}
             >
-              <span className="font-display text-lg font-semibold leading-none">{swara.label}</span>
-              <span className="mt-1 text-[10px] font-medium">
-                {isDone ? '✓' : swara.devanagari}
+              <span className="font-display text-lg font-semibold leading-none">{primary}</span>
+              <span className="mt-1 text-[10px] font-medium opacity-80">
+                {isDone ? '✓' : scriptMode === 'devanagari' ? swara.label : swara.devanagari}
               </span>
             </button>
           );
@@ -296,20 +403,25 @@ export function ContinuousFlowRunner({
         </div>
       ) : (
         <>
-          {/* Live Pitch Meter */}
           <PitchMeter
             listening={listening}
             reading={reading}
             targetSwaraId={targetSwaraId}
+            saHz={saHz}
+            scriptMode={scriptMode}
             toleranceCents={toleranceCents}
             holdProgress={holdProgress}
             error={micError}
             onToggleListen={onToggleListen}
           />
 
-          {/* Active Bansuri Fingering Guide */}
           {targetSwaraId && (
-            <BansuriDiagram swaraId={targetSwaraId} saHz={saHz} active />
+            <BansuriDiagram
+              swaraId={targetSwaraId}
+              saHz={saHz}
+              scriptMode={scriptMode}
+              active
+            />
           )}
         </>
       )}

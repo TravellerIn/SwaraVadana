@@ -90,9 +90,12 @@ export interface LessonLevel {
 
 export type TolerancePreset = 'beginner' | 'standard' | 'strict';
 
+export type ScriptMode = 'sargam' | 'devanagari' | 'western';
+
 export interface AppSettings {
   instrument: InstrumentId;
   scaleId: string;
+  scriptMode: ScriptMode;
   tolerancePreset: TolerancePreset;
   /** Hold duration in ms required to mark a note correct */
   holdDurationMs: number;

@@ -1,11 +1,13 @@
 import { Mic, MicOff } from 'lucide-react';
-import { getSwara } from '../core/swara';
-import { PitchReading } from '../core/types';
+import { formatSwaraLabel, getSwara } from '../core/swara';
+import { PitchReading, ScriptMode } from '../core/types';
 
 interface PitchMeterProps {
   listening: boolean;
   reading: PitchReading | null;
   targetSwaraId?: string;
+  saHz?: number;
+  scriptMode?: ScriptMode;
   toleranceCents: number;
   holdProgress: number; // 0 to 1
   error?: string | null;
@@ -16,12 +18,18 @@ export function PitchMeter({
   listening,
   reading,
   targetSwaraId,
+  saHz = 523.25,
+  scriptMode = 'sargam',
   toleranceCents,
   holdProgress,
   error,
   onToggleListen,
 }: PitchMeterProps) {
   const targetSwara = targetSwaraId ? getSwara(targetSwaraId) : null;
+  const targetLabel = targetSwaraId ? formatSwaraLabel(targetSwaraId, scriptMode, saHz) : '';
+  const heardLabel = reading?.closestSwara
+    ? formatSwaraLabel(reading.closestSwara.id, scriptMode, saHz)
+    : null;
   const isMatchingTarget =
     Boolean(reading?.closestSwara) &&
     Boolean(targetSwaraId) &&
@@ -60,7 +68,7 @@ export function PitchMeter({
                   isMatchingTarget ? 'text-jade-600' : 'text-ink'
                 }`}
               >
-                {reading?.closestSwara ? reading.closestSwara.label : listening ? '—' : 'Off'}
+                {heardLabel ?? (listening ? '—' : 'Off')}
               </span>
               {reading && (
                 <span className="font-mono text-xs text-stone-500">
@@ -72,7 +80,7 @@ export function PitchMeter({
             </div>
             {targetSwara && (
               <p className="text-xs text-stone-500">
-                Target: <strong className="text-ink">{targetSwara.label}</strong> ({targetSwara.fullName}) · Tolerance ±{toleranceCents}¢
+                Target: <strong className="text-ink">{targetLabel}</strong> ({targetSwara.fullName}) · Tolerance ±{toleranceCents}¢
               </p>
             )}
           </div>
@@ -99,7 +107,7 @@ export function PitchMeter({
                   ? 'Slightly Sharp (ease breath)'
                   : reading.closestSwara?.id === targetSwaraId
                     ? 'On Target'
-                    : `Playing ${reading.closestSwara?.label ?? ''}`
+                    : `Playing ${heardLabel ?? ''}`
               : listening
                 ? 'Listening for flute tone…'
                 : 'Mic paused'}

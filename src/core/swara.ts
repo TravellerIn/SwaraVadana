@@ -1,4 +1,4 @@
-import { SwaraSpec, TolerancePreset } from './types';
+import { ScriptMode, SwaraSpec, TolerancePreset } from './types';
 
 export const TOLERANCE_CENTS: Record<TolerancePreset, number> = {
   beginner: 35,
@@ -228,6 +228,33 @@ export function matchFrequencyToSwara(
   return { swara: best, targetHz: bestTarget, centsOff: bestCents };
 }
 
-export function formatSwaraSequence(ids: string[]): string {
-  return ids.map((id) => getSwara(id).label).join(' · ');
+const WESTERN_NAMES = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
+
+/** Converts a swara + base Sa Hz to Western note name with octave, e.g. "C5" */
+export function getWesternNoteName(swaraId: string, saHz: number, includeOctave = true): string {
+  const freq = getSwaraFrequency(swaraId, saHz);
+  const midi = Math.round(69 + 12 * Math.log2(freq / 440));
+  const noteName = WESTERN_NAMES[((midi % 12) + 12) % 12];
+  if (!includeOctave) return noteName;
+  const octave = Math.floor(midi / 12) - 1;
+  return `${noteName}${octave}`;
+}
+
+export function formatSwaraLabel(
+  swaraId: string,
+  scriptMode: ScriptMode = 'sargam',
+  saHz = 523.25
+): string {
+  const swara = getSwara(swaraId);
+  if (scriptMode === 'devanagari') return swara.devanagari;
+  if (scriptMode === 'western') return getWesternNoteName(swaraId, saHz, false);
+  return swara.label;
+}
+
+export function formatSwaraSequence(
+  ids: string[],
+  scriptMode: ScriptMode = 'sargam',
+  saHz = 523.25
+): string {
+  return ids.map((id) => formatSwaraLabel(id, scriptMode, saHz)).join(' · ');
 }

@@ -1,12 +1,13 @@
 import { Volume2, Wind } from 'lucide-react';
-import { getSwara, getSwaraFrequency } from '../core/swara';
-import { HoleState } from '../core/types';
+import { formatSwaraLabel, getSwara, getSwaraFrequency, getWesternNoteName } from '../core/swara';
+import { HoleState, ScriptMode } from '../core/types';
 import { getBansuriFingering } from '../instruments/bansuri/fingering';
 import { tanpura } from '../audio/tanpura';
 
 interface BansuriDiagramProps {
   swaraId: string;
   saHz: number;
+  scriptMode?: ScriptMode;
   compact?: boolean;
   showTip?: boolean;
   active?: boolean;
@@ -21,6 +22,7 @@ function holeLabel(state: HoleState): string {
 export function BansuriDiagram({
   swaraId,
   saHz,
+  scriptMode = 'sargam',
   compact = false,
   showTip = true,
   active = false,
@@ -28,6 +30,8 @@ export function BansuriDiagram({
   const swara = getSwara(swaraId);
   const fingering = getBansuriFingering(swaraId);
   const freqHz = getSwaraFrequency(swaraId, saHz);
+  const primaryLabel = formatSwaraLabel(swaraId, scriptMode, saHz);
+  const westernLabel = getWesternNoteName(swaraId, saHz, true);
 
   const breathClass =
     fingering.blowing === 'strong'
@@ -59,10 +63,12 @@ export function BansuriDiagram({
       {/* Header row */}
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-baseline gap-2.5">
-          <span className="font-display text-2xl font-semibold text-ink">{swara.label}</span>
-          <span className="text-base text-bamboo-700/80">{swara.devanagari}</span>
+          <span className="font-display text-2xl font-semibold text-ink">{primaryLabel}</span>
+          <span className="text-sm text-bamboo-700/80">
+            {scriptMode === 'devanagari' ? swara.label : swara.devanagari}
+          </span>
           <span className="text-xs font-medium text-stone-500">
-            {swara.fullName} · {freqHz.toFixed(1)} Hz
+            {swara.fullName} · {westernLabel} · {freqHz.toFixed(1)} Hz
           </span>
         </div>
 

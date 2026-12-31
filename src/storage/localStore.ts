@@ -8,6 +8,7 @@ const SETTINGS_KEY = 'swaravadana.settings.v1';
 export const DEFAULT_SETTINGS: AppSettings = {
   instrument: 'bansuri',
   scaleId: DEFAULT_SCALE_ID,
+  scriptMode: 'sargam',
   tolerancePreset: 'beginner',
   holdDurationMs: 280,
   droneEnabled: false,

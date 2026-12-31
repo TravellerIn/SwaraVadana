@@ -3,6 +3,8 @@ import {
   BookOpen,
   CheckCircle2,
   Flame,
+  Gauge,
+  GraduationCap,
   Lock,
   Music,
   Radio,
@@ -15,10 +17,17 @@ import { MicPitchEngine } from './audio/pitchDetector';
 import { tanpura } from './audio/tanpura';
 import { BansuriDiagram } from './components/BansuriDiagram';
 import { ContinuousFlowRunner } from './components/ContinuousFlowRunner';
+import { DigitalBansuriView } from './components/DigitalBansuriView';
 import { PitchMeter } from './components/PitchMeter';
 import { SettingsDrawer } from './components/SettingsDrawer';
-import { formatSwaraSequence, getSwara, TOLERANCE_CENTS } from './core/swara';
-import { AppSettings, PitchReading, ProgressState } from './core/types';
+import { TunerView } from './components/TunerView';
+import {
+  formatSwaraLabel,
+  formatSwaraSequence,
+  getSwara,
+  TOLERANCE_CENTS,
+} from './core/swara';
+import { AppSettings, PitchReading, ProgressState, ScriptMode } from './core/types';
 import { BANSURI_CURRICULUM, getLevelById } from './instruments/bansuri/curriculum';
 import { BANSURI_SCALES, getScaleById } from './instruments/bansuri/scales';
 import {
@@ -30,11 +39,13 @@ import {
   saveSettings,
 } from './storage/localStore';
 
+type ViewMode = 'lessons' | 'sandbox' | 'tuner';
 type TabId = 'intro' | 'notes' | 'flow';
 
 export function App() {
   const [settings, setSettings] = useState<AppSettings>(() => loadSettings());
   const [progress, setProgress] = useState<ProgressState>(() => loadProgress());
+  const [viewMode, setViewMode] = useState<ViewMode>('lessons');
   const [selectedLevelId, setSelectedLevelId] = useState<string>(BANSURI_CURRICULUM[0].id);
   const [activeTab, setActiveTab] = useState<TabId>('intro');
   const [selectedSwaraId, setSelectedSwaraId] = useState<string>('S');
@@ -242,6 +253,61 @@ export function App() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            {/* Primary studio nav pills */}
+            <nav className="flex items-center rounded-full border border-bamboo-300/50 bg-sand/70 p-0.5">
+              {[
+                { id: 'lessons' as ViewMode, label: 'Lessons', icon: GraduationCap },
+                { id: 'sandbox' as ViewMode, label: 'Digital Bansuri', icon: Music },
+                { id: 'tuner' as ViewMode, label: 'Tuner', icon: Gauge },
+              ].map((nav) => {
+                const Icon = nav.icon;
+                const active = viewMode === nav.id;
+                return (
+                  <button
+                    key={nav.id}
+                    type="button"
+                    onClick={() => setViewMode(nav.id)}
+                    className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition ${
+                      active
+                        ? 'bg-ink text-cream shadow-sm'
+                        : 'text-stone-600 hover:text-ink'
+                    }`}
+                  >
+                    <Icon className="h-3.5 w-3.5" />
+                    <span className="hidden sm:inline">{nav.label}</span>
+                  </button>
+                );
+              })}
+            </nav>
+
+            {/* 3-way Script Toggle: Sa / सा / CDE */}
+            <div
+              className="flex items-center rounded-full border border-bamboo-300/60 bg-white p-0.5 text-[11px] font-semibold"
+              role="group"
+              aria-label="Notation script"
+            >
+              {(
+                [
+                  { id: 'sargam', label: 'Sa' },
+                  { id: 'devanagari', label: 'सा' },
+                  { id: 'western', label: 'CDE' },
+                ] as { id: ScriptMode; label: string }[]
+              ).map((mode) => (
+                <button
+                  key={mode.id}
+                  type="button"
+                  onClick={() => handleUpdateSettings({ scriptMode: mode.id })}
+                  className={`rounded-full px-2.5 py-1 transition ${
+                    settings.scriptMode === mode.id
+                      ? 'bg-saffron-500 text-white'
+                      : 'text-stone-600 hover:text-ink'
+                  }`}
+                >
+                  {mode.label}
+                </button>
+              ))}
+            </div>
+
             {/* Base scale quick picker */}
             <select
               value={settings.scaleId}
@@ -251,7 +317,7 @@ export function App() {
             >
               {BANSURI_SCALES.map((s) => (
                 <option key={s.id} value={s.id}>
-                  Scale: {s.label}
+                  {s.label}
                 </option>
               ))}
             </select>
@@ -267,12 +333,12 @@ export function App() {
               }`}
             >
               <Radio className={`h-3.5 w-3.5 ${settings.droneEnabled ? 'animate-pulse' : ''}`} />
-              Tanpura {settings.droneEnabled ? 'On' : 'Off'}
+              <span className="hidden md:inline">Tanpura</span> {settings.droneEnabled ? 'On' : 'Off'}
             </button>
 
             {/* Streak badge */}
             <div
-              className="hidden items-center gap-1 rounded-full bg-sand px-3 py-1.5 text-xs font-semibold text-bamboo-700 sm:inline-flex"
+              className="hidden items-center gap-1 rounded-full bg-sand px-3 py-1.5 text-xs font-semibold text-bamboo-700 xl:inline-flex"
               title="Practice streak"
             >
               <Flame className="h-3.5 w-3.5 text-saffron-600" />
@@ -292,7 +358,29 @@ export function App() {
       </header>
 
       {/* Main Content Layout */}
-      <main className="mx-auto grid max-w-7xl grid-cols-1 gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[290px_1fr]">
+      {viewMode === 'sandbox' ? (
+        <main className="mx-auto max-w-5xl px-4 py-6 sm:px-6">
+          <DigitalBansuriView
+            saHz={currentScale.saHz}
+            scriptMode={settings.scriptMode}
+            scaleLabel={currentScale.label}
+          />
+        </main>
+      ) : viewMode === 'tuner' ? (
+        <main className="mx-auto max-w-4xl px-4 py-6 sm:px-6">
+          <TunerView
+            saHz={currentScale.saHz}
+            scaleLabel={currentScale.label}
+            scriptMode={settings.scriptMode}
+            toleranceCents={toleranceCents}
+            listening={listening}
+            reading={reading}
+            micError={micError}
+            onToggleListen={toggleListen}
+          />
+        </main>
+      ) : (
+        <main className="mx-auto grid max-w-7xl grid-cols-1 gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[290px_1fr]">
         {/* Left Sidebar: Curriculum Journey */}
         <aside className="space-y-4">
           <div className="rounded-2xl border border-bamboo-300/40 bg-white/85 p-4 shadow-soft">
@@ -436,7 +524,11 @@ export function App() {
                         Aroha (Ascent)
                       </span>
                       <p className="mt-0.5 font-display text-base font-medium text-ink">
-                        {formatSwaraSequence(currentLevel.ragaInfo.aroha)}
+                        {formatSwaraSequence(
+                          currentLevel.ragaInfo.aroha,
+                          settings.scriptMode,
+                          currentScale.saHz
+                        )}
                       </p>
                     </div>
                     <div>
@@ -444,7 +536,11 @@ export function App() {
                         Avaroha (Descent)
                       </span>
                       <p className="mt-0.5 font-display text-base font-medium text-ink">
-                        {formatSwaraSequence(currentLevel.ragaInfo.avaroha)}
+                        {formatSwaraSequence(
+                          currentLevel.ragaInfo.avaroha,
+                          settings.scriptMode,
+                          currentScale.saHz
+                        )}
                       </p>
                     </div>
                     <div className="sm:col-span-2">
@@ -452,7 +548,11 @@ export function App() {
                         Pakad (Signature Phrase)
                       </span>
                       <p className="mt-0.5 font-display text-base font-medium text-saffron-700">
-                        {formatSwaraSequence(currentLevel.ragaInfo.pakad)}
+                        {formatSwaraSequence(
+                          currentLevel.ragaInfo.pakad,
+                          settings.scriptMode,
+                          currentScale.saHz
+                        )}
                       </p>
                     </div>
                     <div className="text-xs text-stone-600">
@@ -476,6 +576,7 @@ export function App() {
                       key={swaraId}
                       swaraId={swaraId}
                       saHz={currentScale.saHz}
+                      scriptMode={settings.scriptMode}
                       compact
                     />
                   ))}
@@ -492,7 +593,6 @@ export function App() {
                   Select Swara:
                 </span>
                 {currentLevel.focusSwaras.map((swaraId) => {
-                  const swara = getSwara(swaraId);
                   const count = progress.practicedSwaras[swaraId] ?? 0;
                   const active = swaraId === selectedSwaraId;
                   return (
@@ -510,7 +610,9 @@ export function App() {
                           : 'border-sand bg-cream/60 text-stone-700 hover:border-bamboo-300'
                       }`}
                     >
-                      <span className="font-display text-base">{swara.label}</span>
+                      <span className="font-display text-base">
+                        {formatSwaraLabel(swaraId, settings.scriptMode, currentScale.saHz)}
+                      </span>
                       {count > 0 && (
                         <span className="rounded-full bg-jade-100 px-1.5 py-0.5 font-mono text-[10px] text-jade-700">
                           {count}
@@ -532,13 +634,20 @@ export function App() {
                 listening={listening}
                 reading={reading}
                 targetSwaraId={selectedSwaraId}
+                saHz={currentScale.saHz}
+                scriptMode={settings.scriptMode}
                 toleranceCents={toleranceCents}
                 holdProgress={singleHoldProgress}
                 error={micError}
                 onToggleListen={toggleListen}
               />
 
-              <BansuriDiagram swaraId={selectedSwaraId} saHz={currentScale.saHz} active />
+              <BansuriDiagram
+                swaraId={selectedSwaraId}
+                saHz={currentScale.saHz}
+                scriptMode={settings.scriptMode}
+                active
+              />
             </div>
           )}
 
@@ -575,7 +684,11 @@ export function App() {
                         ) : null}
                       </div>
                       <p className="mt-1 text-xs text-stone-500 line-clamp-1">
-                        {formatSwaraSequence(ex.sequence)}
+                        {formatSwaraSequence(
+                          ex.sequence,
+                          settings.scriptMode,
+                          currentScale.saHz
+                        )}
                       </p>
                     </button>
                   );
@@ -586,6 +699,7 @@ export function App() {
                 <ContinuousFlowRunner
                   exercise={currentExercise}
                   saHz={currentScale.saHz}
+                  scriptMode={settings.scriptMode}
                   toleranceCents={toleranceCents}
                   holdDurationMs={settings.holdDurationMs}
                   listening={listening}
@@ -603,6 +717,7 @@ export function App() {
           )}
         </section>
       </main>
+      )}
 
       <SettingsDrawer
         open={settingsOpen}
