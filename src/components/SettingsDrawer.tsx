@@ -312,9 +312,47 @@ export function SettingsDrawer({
 
             {/* GitHub Gist Cloud Sync */}
             <div className="mt-4 space-y-2 border-t border-sand pt-3">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-stone-400">
-                GitHub Gist Sync (optional)
-              </span>
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-stone-400">
+                  GitHub Gist Sync (optional)
+                </span>
+              </div>
+
+              <details className="rounded-lg border border-sand bg-cream/60 px-3 py-2 text-[11px] text-stone-600">
+                <summary className="cursor-pointer font-semibold text-teal-700 hover:underline">
+                  How to set up (4 quick steps)
+                </summary>
+                <ol className="mt-2 list-decimal space-y-1 pl-4 leading-relaxed">
+                  <li>
+                    Open{' '}
+                    <a
+                      href="https://github.com/settings/tokens/new?scopes=gist&description=SwaraVadana+Backup"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="font-semibold text-teal-700 underline"
+                    >
+                      GitHub Tokens
+                    </a>{' '}
+                    (sign in to <em>your own</em> GitHub account).
+                  </li>
+                  <li>
+                    Make sure only <strong>gist</strong> is checked, then click{' '}
+                    <strong>Generate token</strong> and copy it.
+                  </li>
+                  <li>
+                    Paste the token below and click <strong>Push to Gist</strong> — a private backup
+                    file is created and the <strong>Gist ID</strong> fills in automatically.
+                  </li>
+                  <li>
+                    On another device, paste the same token + Gist ID and click{' '}
+                    <strong>Pull from Gist</strong> to restore!
+                  </li>
+                </ol>
+                <p className="mt-1.5 text-[10px] text-stone-400">
+                  Your token stays only in this browser&apos;s localStorage.
+                </p>
+              </details>
+
               <input
                 type="password"
                 value={gistToken}
