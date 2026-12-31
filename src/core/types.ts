@@ -58,6 +58,8 @@ export interface Exercise {
   description: string;
   /** Ordered sequence of swara IDs to play */
   sequence: string[];
+  /** 0-based indices after which to insert a breath/phrase pause during Play Along & display */
+  phraseBreaks?: number[];
   /** Suggested tempo / feel */
   tempoBpm?: number;
   /** If true, completing this exercise counts toward unlocking the next level */

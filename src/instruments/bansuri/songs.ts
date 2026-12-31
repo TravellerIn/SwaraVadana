@@ -20,6 +20,7 @@ export const BANSURI_SONGS: SongLesson[] = [
       'm', 'G', 'R', 'S', 'R', 'S',
       'S', 'R', 'G', 'G', 'R', 'S',
     ],
+    phraseBreaks: [5, 11],
     tempoBpm: 64,
   },
   {
@@ -38,6 +39,7 @@ export const BANSURI_SONGS: SongLesson[] = [
       'S', 'S', 'P', 'P', 'D', 'D', 'P',
       'm', 'm', 'G', 'G', 'R', 'R', 'S',
     ],
+    phraseBreaks: [6, 13, 20, 27, 34],
     tempoBpm: 76,
   },
   {
@@ -52,6 +54,7 @@ export const BANSURI_SONGS: SongLesson[] = [
       'S', 'R', 'G', 'G', 'G', 'G', 'G', 'G', 'G', 'R', 'G', 'm',
       'G', 'G', 'G', 'R', 'R', 'R', 'N.', 'R', 'S',
     ],
+    phraseBreaks: [11],
     tempoBpm: 72,
   },
   {
@@ -66,6 +69,7 @@ export const BANSURI_SONGS: SongLesson[] = [
       'G', 'm', 'P', 'P', 'P', 'm', 'G', 'R', 'G',
       'R', 'G', 'm', 'm', 'm', 'G', 'R', 'S', 'R',
     ],
+    phraseBreaks: [8],
     tempoBpm: 70,
   },
   {
@@ -80,6 +84,7 @@ export const BANSURI_SONGS: SongLesson[] = [
       'S', 'S', 'S', 'S', 'N.', 'S', 'R',
       'R', 'G', 'R', 'S', 'N.', 'D.', 'N.', 'S',
     ],
+    phraseBreaks: [6],
     tempoBpm: 68,
   },
   {
@@ -95,6 +100,7 @@ export const BANSURI_SONGS: SongLesson[] = [
       'D.', 'N.', 'S', 'R', 'G', 'm', 'G',
       'R', 'S',
     ],
+    phraseBreaks: [6, 13],
     tempoBpm: 74,
   },
 ];

@@ -4,6 +4,7 @@ import { ScriptMode } from '../core/types';
 
 interface NoteRollViewProps {
   sequence: string[];
+  phraseBreaks?: number[];
   currentIndex: number;
   completedIndices: number[];
   soundIndex: number | null;
@@ -16,6 +17,7 @@ interface NoteRollViewProps {
 
 export function NoteRollView({
   sequence,
+  phraseBreaks = [],
   currentIndex,
   completedIndices,
   soundIndex,
@@ -143,31 +145,43 @@ export function NoteRollView({
             // Hide bars far off screen for smooth rendering
             if (delta < -3 || delta > 8) return null;
 
+            const isPhraseEnd = phraseBreaks.includes(idx);
+
             return (
-              <button
-                key={`${swaraId}-${idx}`}
-                type="button"
-                onClick={() => onSelectNote(idx)}
-                style={{
-                  top: `${y}px`,
-                  left: `calc(${playheadPct}% + ${delta * slotWidth - (isCurr ? barWidth * 0.5 : barWidth * 0.5)}px)`,
-                  width: `${barWidth}px`,
-                  height: '24px',
-                }}
-                className={`absolute z-10 flex items-center justify-center rounded-full border text-xs font-semibold transition-all duration-300 ease-out ${
-                  isSounding
-                    ? 'scale-105 border-ink bg-ink text-cream shadow-md'
-                    : isDone
-                      ? 'border-jade-500/40 bg-jade-100/90 text-jade-800'
-                      : isCurr
-                        ? 'border-saffron-500 bg-gradient-to-r from-amber-400 to-saffron-500 text-white shadow-md ring-2 ring-saffron-200/80'
-                        : 'border-saffron-300/60 bg-saffron-100/70 text-saffron-800/80 hover:border-saffron-400 hover:bg-saffron-100'
-                }`}
-                title={`Jump to ${formatSwaraLabel(swaraId, scriptMode, saHz)}`}
-              >
-                {isDone ? '✓ ' : ''}
-                {formatSwaraLabel(swaraId, scriptMode, saHz)}
-              </button>
+              <div key={`${swaraId}-${idx}`}>
+                <button
+                  type="button"
+                  onClick={() => onSelectNote(idx)}
+                  style={{
+                    top: `${y}px`,
+                    left: `calc(${playheadPct}% + ${delta * slotWidth - barWidth * 0.5}px)`,
+                    width: `${barWidth}px`,
+                    height: '24px',
+                  }}
+                  className={`absolute z-10 flex items-center justify-center rounded-full border text-xs font-semibold transition-all duration-300 ease-out ${
+                    isSounding
+                      ? 'scale-105 border-ink bg-ink text-cream shadow-md'
+                      : isDone
+                        ? 'border-jade-500/40 bg-jade-100/90 text-jade-800'
+                        : isCurr
+                          ? 'border-saffron-500 bg-gradient-to-r from-amber-400 to-saffron-500 text-white shadow-md ring-2 ring-saffron-200/80'
+                          : 'border-saffron-300/60 bg-saffron-100/70 text-saffron-800/80 hover:border-saffron-400 hover:bg-saffron-100'
+                  }`}
+                  title={`Jump to ${formatSwaraLabel(swaraId, scriptMode, saHz)}`}
+                >
+                  {isDone ? '✓ ' : ''}
+                  {formatSwaraLabel(swaraId, scriptMode, saHz)}
+                </button>
+                {isPhraseEnd && (
+                  <div
+                    className="pointer-events-none absolute bottom-3 top-3 z-0 border-r border-dashed border-teal-400/50"
+                    style={{
+                      left: `calc(${playheadPct}% + ${delta * slotWidth + barWidth * 0.5 + 8}px)`,
+                    }}
+                    title="Breath pause"
+                  />
+                )}
+              </div>
             );
           })}
         </div>

@@ -254,10 +254,15 @@ export function ContinuousFlowRunner({
 
       const swaraId = exercise.sequence[idx];
       const stepMs = Math.round(60000 / Math.max(25, baseBpm * tempoRef.current));
+      const isPhraseEnd = exercise.phraseBreaks?.includes(idx) ?? false;
       setPlayAlongIndex(idx);
-      tanpura.playReferenceTone(getSwaraFrequency(swaraId, saHz), (stepMs / 1000) * 0.88);
+      tanpura.playReferenceTone(getSwaraFrequency(swaraId, saHz), (stepMs / 1000) * 0.86);
       playIdxRef.current = idx + 1;
-      playTimerRef.current = window.setTimeout(scheduleNext, stepMs);
+      // Add a natural 1-beat breath pause at the end of each song line/phrase
+      playTimerRef.current = window.setTimeout(
+        scheduleNext,
+        isPhraseEnd ? stepMs * 1.9 : stepMs
+      );
     };
 
     scheduleNext();
@@ -423,6 +428,7 @@ export function ContinuousFlowRunner({
       {displayMode === 'roll' ? (
         <NoteRollView
           sequence={exercise.sequence}
+          phraseBreaks={exercise.phraseBreaks}
           currentIndex={currentIndex}
           completedIndices={completedIndices}
           soundIndex={playAlongIndex}
@@ -452,33 +458,41 @@ export function ContinuousFlowRunner({
             const isCurrent = !finished && idx === currentIndex;
             const isSounding = playAlongIndex === idx;
             const primary = formatSwaraLabel(swaraId, scriptMode, saHz);
+            const isPhraseEnd = exercise.phraseBreaks?.includes(idx) ?? false;
             return (
-              <button
-                key={`${swaraId}-${idx}`}
-                type="button"
-                onClick={() => {
-                  if (!finished) {
-                    setCurrentIndex(idx);
-                    holdAccumMsRef.current = 0;
-                    setHoldProgress(0);
-                  }
-                  tanpura.playReferenceTone(getSwaraFrequency(swaraId, saHz), 0.7);
-                }}
-                className={`flex min-w-[54px] flex-col items-center justify-center rounded-xl border px-3 py-2 transition ${
-                  isSounding
-                    ? 'scale-105 border-ink bg-ink text-cream shadow-md'
-                    : isDone
-                      ? 'border-jade-500/40 bg-jade-50 text-jade-700'
-                      : isCurrent
-                        ? 'scale-105 border-saffron-500 bg-saffron-50 text-saffron-700 shadow-sm ring-2 ring-saffron-200'
-                        : 'border-sand bg-cream/60 text-stone-500 hover:border-bamboo-300'
-                }`}
-              >
-                <span className="font-display text-lg font-semibold leading-none">{primary}</span>
-                <span className="mt-1 text-[10px] font-medium opacity-80">
-                  {isDone ? '✓' : scriptMode === 'devanagari' ? swara.label : swara.devanagari}
-                </span>
-              </button>
+              <div key={`${swaraId}-${idx}`} className="flex shrink-0 items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!finished) {
+                      setCurrentIndex(idx);
+                      holdAccumMsRef.current = 0;
+                      setHoldProgress(0);
+                    }
+                    tanpura.playReferenceTone(getSwaraFrequency(swaraId, saHz), 0.7);
+                  }}
+                  className={`flex min-w-[54px] flex-col items-center justify-center rounded-xl border px-3 py-2 transition ${
+                    isSounding
+                      ? 'scale-105 border-ink bg-ink text-cream shadow-md'
+                      : isDone
+                        ? 'border-jade-500/40 bg-jade-50 text-jade-700'
+                        : isCurrent
+                          ? 'scale-105 border-saffron-500 bg-saffron-50 text-saffron-700 shadow-sm ring-2 ring-saffron-200'
+                          : 'border-sand bg-cream/60 text-stone-500 hover:border-bamboo-300'
+                  }`}
+                >
+                  <span className="font-display text-lg font-semibold leading-none">{primary}</span>
+                  <span className="mt-1 text-[10px] font-medium opacity-80">
+                    {isDone ? '✓' : scriptMode === 'devanagari' ? swara.label : swara.devanagari}
+                  </span>
+                </button>
+                {isPhraseEnd && (
+                  <span
+                    className="mx-1 h-8 w-px rounded-full bg-teal-400/60"
+                    title="Breath pause / end of line"
+                  />
+                )}
+              </div>
             );
           })}
         </div>
