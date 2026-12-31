@@ -1,4 +1,4 @@
-import { Mic, MicOff, Volume2 } from 'lucide-react';
+import { Crosshair, Mic, MicOff, RotateCcw, Volume2 } from 'lucide-react';
 import { tanpura } from '../audio/tanpura';
 import {
   formatSwaraLabel,
@@ -11,12 +11,15 @@ import { PitchReading, ScriptMode } from '../core/types';
 interface TunerViewProps {
   saHz: number;
   scaleLabel: string;
+  isCalibrated?: boolean;
   scriptMode: ScriptMode;
   toleranceCents: number;
   listening: boolean;
   reading: PitchReading | null;
   micError: string | null;
   onToggleListen: () => void;
+  onCalibrateSa?: (freqHz: number) => void;
+  onResetCalibration?: () => void;
 }
 
 const TWELVE_SWARAS = ['S', 'r', 'R', 'g', 'G', 'm', 'M', 'P', 'd', 'D', 'n', 'N'];
@@ -24,12 +27,15 @@ const TWELVE_SWARAS = ['S', 'r', 'R', 'g', 'G', 'm', 'M', 'P', 'd', 'D', 'n', 'N
 export function TunerView({
   saHz,
   scaleLabel,
+  isCalibrated = false,
   scriptMode,
   toleranceCents,
   listening,
   reading,
   micError,
   onToggleListen,
+  onCalibrateSa,
+  onResetCalibration,
 }: TunerViewProps) {
   const clampedCents = Math.max(-50, Math.min(50, reading?.centsOff ?? 0));
   const needlePct = 50 + clampedCents;
@@ -113,6 +119,32 @@ export function TunerView({
                   : `+${Math.round(reading.centsOff)}¢ Sharp — relax breath`
                 : 'Waiting for tone'}
           </span>
+
+          {/* Quick Flute Calibration */}
+          {(onCalibrateSa || isCalibrated) && (
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+              {reading && onCalibrateSa && (
+                <button
+                  type="button"
+                  onClick={() => onCalibrateSa(Number(reading.frequencyHz.toFixed(2)))}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-saffron-400 bg-saffron-50 px-3.5 py-1.5 text-xs font-semibold text-saffron-700 transition hover:bg-saffron-100"
+                >
+                  <Crosshair className="h-3.5 w-3.5" />
+                  Set {reading.frequencyHz.toFixed(1)} Hz as my Sa
+                </button>
+              )}
+              {isCalibrated && onResetCalibration && (
+                <button
+                  type="button"
+                  onClick={onResetCalibration}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-stone-200 bg-cream px-3 py-1.5 text-xs font-medium text-stone-600 transition hover:bg-sand"
+                >
+                  <RotateCcw className="h-3 w-3" />
+                  Reset Calibration
+                </button>
+              )}
+            </div>
+          )}
 
           {/* Precision Cents Gauge */}
           <div className="mt-7 w-full max-w-xl">

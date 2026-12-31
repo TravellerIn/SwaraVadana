@@ -95,6 +95,8 @@ export type ScriptMode = 'sargam' | 'devanagari' | 'western';
 export interface AppSettings {
   instrument: InstrumentId;
   scaleId: string;
+  /** Optional user-calibrated tonic frequency (overrides scaleId when set) */
+  customSaHz?: number | null;
   scriptMode: ScriptMode;
   tolerancePreset: TolerancePreset;
   /** Hold duration in ms required to mark a note correct */

@@ -68,6 +68,10 @@ export function App() {
   const singleCooldownRef = useRef(0);
 
   const currentScale = useMemo(() => getScaleById(settings.scaleId), [settings.scaleId]);
+  const effectiveSaHz = settings.customSaHz && settings.customSaHz > 60 ? settings.customSaHz : currentScale.saHz;
+  const effectiveScaleLabel = settings.customSaHz
+    ? `Custom (${effectiveSaHz.toFixed(1)} Hz)`
+    : currentScale.label;
   const toleranceCents = TOLERANCE_CENTS[settings.tolerancePreset];
 
   const currentLevel = useMemo(
@@ -83,22 +87,22 @@ export function App() {
   );
 
   // Keep latest scale & allowed swaras accessible inside the mic RAF callback
-  const audioParamsRef = useRef({ saHz: currentScale.saHz, allowedSwaras: undefined as string[] | undefined });
+  const audioParamsRef = useRef({ saHz: effectiveSaHz, allowedSwaras: undefined as string[] | undefined });
   useEffect(() => {
     audioParamsRef.current = {
-      saHz: currentScale.saHz,
+      saHz: effectiveSaHz,
       allowedSwaras: undefined,
     };
-  }, [currentScale.saHz]);
+  }, [effectiveSaHz]);
 
   // Keep Tanpura synced with settings
   useEffect(() => {
     if (settings.droneEnabled) {
-      tanpura.start(currentScale.saHz, settings.tanpuraSecondString, settings.droneVolume);
+      tanpura.start(effectiveSaHz, settings.tanpuraSecondString, settings.droneVolume);
     } else {
       tanpura.stop();
     }
-  }, [settings.droneEnabled, settings.tanpuraSecondString, settings.droneVolume, currentScale.saHz]);
+  }, [settings.droneEnabled, settings.tanpuraSecondString, settings.droneVolume, effectiveSaHz]);
 
   // Clean up on unmount
   useEffect(() => {
@@ -311,7 +315,9 @@ export function App() {
             {/* Base scale quick picker */}
             <select
               value={settings.scaleId}
-              onChange={(e) => handleUpdateSettings({ scaleId: e.target.value })}
+              onChange={(e) =>
+                handleUpdateSettings({ scaleId: e.target.value, customSaHz: null })
+              }
               className="rounded-full border border-bamboo-300/60 bg-white px-3 py-1.5 text-xs font-semibold text-ink focus:border-saffron-500 focus:outline-none"
               aria-label="Select bansuri scale"
             >
@@ -361,22 +367,25 @@ export function App() {
       {viewMode === 'sandbox' ? (
         <main className="mx-auto max-w-5xl px-4 py-6 sm:px-6">
           <DigitalBansuriView
-            saHz={currentScale.saHz}
+            saHz={effectiveSaHz}
             scriptMode={settings.scriptMode}
-            scaleLabel={currentScale.label}
+            scaleLabel={effectiveScaleLabel}
           />
         </main>
       ) : viewMode === 'tuner' ? (
         <main className="mx-auto max-w-4xl px-4 py-6 sm:px-6">
           <TunerView
-            saHz={currentScale.saHz}
-            scaleLabel={currentScale.label}
+            saHz={effectiveSaHz}
+            scaleLabel={effectiveScaleLabel}
+            isCalibrated={Boolean(settings.customSaHz)}
             scriptMode={settings.scriptMode}
             toleranceCents={toleranceCents}
             listening={listening}
             reading={reading}
             micError={micError}
             onToggleListen={toggleListen}
+            onCalibrateSa={(freqHz) => handleUpdateSettings({ customSaHz: freqHz })}
+            onResetCalibration={() => handleUpdateSettings({ customSaHz: null })}
           />
         </main>
       ) : (
@@ -527,7 +536,7 @@ export function App() {
                         {formatSwaraSequence(
                           currentLevel.ragaInfo.aroha,
                           settings.scriptMode,
-                          currentScale.saHz
+                          effectiveSaHz
                         )}
                       </p>
                     </div>
@@ -539,7 +548,7 @@ export function App() {
                         {formatSwaraSequence(
                           currentLevel.ragaInfo.avaroha,
                           settings.scriptMode,
-                          currentScale.saHz
+                          effectiveSaHz
                         )}
                       </p>
                     </div>
@@ -551,7 +560,7 @@ export function App() {
                         {formatSwaraSequence(
                           currentLevel.ragaInfo.pakad,
                           settings.scriptMode,
-                          currentScale.saHz
+                          effectiveSaHz
                         )}
                       </p>
                     </div>
@@ -575,7 +584,7 @@ export function App() {
                     <BansuriDiagram
                       key={swaraId}
                       swaraId={swaraId}
-                      saHz={currentScale.saHz}
+                      saHz={effectiveSaHz}
                       scriptMode={settings.scriptMode}
                       compact
                     />
@@ -611,7 +620,7 @@ export function App() {
                       }`}
                     >
                       <span className="font-display text-base">
-                        {formatSwaraLabel(swaraId, settings.scriptMode, currentScale.saHz)}
+                        {formatSwaraLabel(swaraId, settings.scriptMode, effectiveSaHz)}
                       </span>
                       {count > 0 && (
                         <span className="rounded-full bg-jade-100 px-1.5 py-0.5 font-mono text-[10px] text-jade-700">
@@ -634,7 +643,7 @@ export function App() {
                 listening={listening}
                 reading={reading}
                 targetSwaraId={selectedSwaraId}
-                saHz={currentScale.saHz}
+                saHz={effectiveSaHz}
                 scriptMode={settings.scriptMode}
                 toleranceCents={toleranceCents}
                 holdProgress={singleHoldProgress}
@@ -644,7 +653,7 @@ export function App() {
 
               <BansuriDiagram
                 swaraId={selectedSwaraId}
-                saHz={currentScale.saHz}
+                saHz={effectiveSaHz}
                 scriptMode={settings.scriptMode}
                 active
               />
@@ -687,7 +696,7 @@ export function App() {
                         {formatSwaraSequence(
                           ex.sequence,
                           settings.scriptMode,
-                          currentScale.saHz
+                          effectiveSaHz
                         )}
                       </p>
                     </button>
@@ -698,7 +707,7 @@ export function App() {
               <div className="rounded-3xl border border-bamboo-300/40 bg-white/95 p-5 shadow-soft">
                 <ContinuousFlowRunner
                   exercise={currentExercise}
-                  saHz={currentScale.saHz}
+                  saHz={effectiveSaHz}
                   scriptMode={settings.scriptMode}
                   toleranceCents={toleranceCents}
                   holdDurationMs={settings.holdDurationMs}
