@@ -44,6 +44,7 @@ export function SwarClarityView({
   const mode = SWAR_CLARITY_MODES.find((m) => m.id === selectedModeId) ?? SWAR_CLARITY_MODES[0];
   const targetSwaraId = setComplete ? undefined : mode.swaras[currentIndex];
   const targetSwara = targetSwaraId ? getSwara(targetSwaraId) : null;
+  const targetHz = targetSwaraId ? getSwaraFrequency(targetSwaraId, saHz) : null;
 
   useEffect(() => {
     setCurrentIndex(0);
@@ -133,6 +134,26 @@ export function SwarClarityView({
     Boolean(reading?.closestSwara) &&
     reading?.closestSwara?.id === targetSwaraId &&
     Math.abs(reading?.centsOff ?? 999) <= toleranceCents;
+
+  const absCents = Math.abs(reading?.centsOff ?? 999);
+  const clampedCents = Math.max(-50, Math.min(50, reading?.centsOff ?? 0));
+  const needlePct = 50 + clampedCents;
+
+  const coachingLabel = !listening
+    ? 'Mic paused'
+    : !reading
+      ? 'Play a long note and hold it'
+      : reading.closestSwara?.id !== targetSwaraId
+        ? `Heard ${formatSwaraLabel(reading.closestSwara!.id, scriptMode, saHz)} — aim for ${targetSwaraId ? formatSwaraLabel(targetSwaraId, scriptMode, saHz) : ''}`
+        : absCents <= Math.max(8, toleranceCents * 0.45)
+          ? 'Spot on — keep it steady!'
+          : absCents <= toleranceCents
+            ? 'In tune — hold!'
+            : absCents <= toleranceCents * 1.6
+              ? 'Steady it — nearly there'
+              : absCents >= 35
+                ? 'Nearly the next swara'
+                : 'Needs adjustment';
 
   return (
     <div className="space-y-5">
@@ -281,8 +302,16 @@ export function SwarClarityView({
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-[320px_1fr]">
-          {/* Circular Hold Ring */}
+          {/* Circular Hold Ring + Gradient Cents Spectrum */}
           <div className="flex flex-col items-center justify-center rounded-3xl border border-bamboo-300/40 bg-white/95 p-6 shadow-soft">
+            {targetSwaraId && (
+              <p className="mb-3 text-xs font-semibold text-saffron-700">
+                Play {formatSwaraLabel(targetSwaraId, scriptMode, saHz)} now · note{' '}
+                {currentIndex + 1} of {mode.swaras.length} ·{' '}
+                {Math.round(steadySecondsToday)}s today
+              </p>
+            )}
+
             <div className="relative h-52 w-52">
               <svg viewBox="0 0 200 200" className="h-full w-full -rotate-90">
                 <circle
@@ -307,34 +336,63 @@ export function SwarClarityView({
                 />
               </svg>
               <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-                <span className="font-display text-5xl font-semibold text-ink">
-                  {targetSwaraId ? formatSwaraLabel(targetSwaraId, scriptMode, saHz) : '—'}
+                <span
+                  className={`font-display text-5xl font-semibold ${
+                    inTuneNow ? 'text-jade-600' : 'text-ink'
+                  }`}
+                >
+                  {reading?.closestSwara
+                    ? formatSwaraLabel(reading.closestSwara.id, scriptMode, saHz)
+                    : targetSwaraId
+                      ? formatSwaraLabel(targetSwaraId, scriptMode, saHz)
+                      : '—'}
                 </span>
                 <span className="mt-1 font-mono text-xs text-stone-500">
                   {(holdProgress * holdGoalSec).toFixed(1)}s / {holdGoalSec}s
                 </span>
                 <span
-                  className={`mt-1 text-[11px] font-semibold ${
-                    inTuneNow ? 'text-jade-600' : 'text-stone-400'
+                  className={`mt-1 max-w-[140px] text-[11px] font-semibold leading-tight ${
+                    inTuneNow ? 'text-jade-600' : 'text-saffron-700'
                   }`}
                 >
-                  {inTuneNow
-                    ? 'Steady!'
-                    : reading
-                      ? `${reading.centsOff >= 0 ? '+' : ''}${Math.round(reading.centsOff)}¢`
-                      : listening
-                        ? 'Blow gently'
-                        : 'Mic paused'}
+                  {coachingLabel}
                 </span>
               </div>
             </div>
 
+            {/* Exact Hz comparison */}
+            {targetHz && (
+              <p className="mt-2 font-mono text-[11px] text-stone-500">
+                {reading
+                  ? `You ${reading.frequencyHz.toFixed(1)} Hz · target ${targetHz.toFixed(1)} Hz (${reading.centsOff >= 0 ? '+' : ''}${Math.round(reading.centsOff)}¢)`
+                  : `Target ${targetHz.toFixed(1)} Hz · ±${toleranceCents}¢`}
+              </p>
+            )}
+
+            {/* Gradient -50¢ to +50¢ Spectrum Bar */}
+            <div className="mt-3 w-full max-w-[260px]">
+              <div className="relative h-3 w-full overflow-hidden rounded-full bg-gradient-to-r from-sky-300 via-emerald-400 to-amber-400">
+                <div className="absolute left-1/2 top-0 h-full w-0.5 -translate-x-1/2 bg-white/90" />
+                {reading && (
+                  <div
+                    className="absolute top-1/2 h-4 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-ink shadow transition-all duration-75"
+                    style={{ left: `${needlePct}%` }}
+                  />
+                )}
+              </div>
+              <div className="mt-1 flex justify-between font-mono text-[10px] text-stone-400">
+                <span>Flat −50¢</span>
+                <span>0¢</span>
+                <span>Sharp +50¢</span>
+              </div>
+            </div>
+
             {targetSwara && (
-              <p className="mt-2 text-xs text-stone-500">
+              <p className="mt-2 text-center text-[11px] text-stone-500">
                 {targetSwara.fullName} · {mode.subtitle}
               </p>
             )}
-            <div className="mt-2 inline-flex items-center gap-1 text-[11px] font-medium text-jade-700">
+            <div className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-medium text-jade-700">
               <CheckCircle2 className="h-3.5 w-3.5" />
               {completedIndices.length}/{mode.swaras.length} swaras cleared
             </div>
