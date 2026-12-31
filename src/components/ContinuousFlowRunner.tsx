@@ -461,7 +461,7 @@ export function ContinuousFlowRunner({
           }}
         />
       ) : (
-        <div className="strip-scroll flex items-center gap-2 overflow-x-auto rounded-2xl border border-sand bg-white/80 p-3">
+        <div className="strip-scroll flex items-center gap-2 overflow-x-auto rounded-2xl border border-sand bg-white/80 p-3.5">
           {exercise.sequence.map((swaraId, idx) => {
             const swara = getSwara(swaraId);
             const isDone = completedIndices.includes(idx);

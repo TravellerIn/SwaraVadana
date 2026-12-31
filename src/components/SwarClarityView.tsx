@@ -244,7 +244,7 @@ export function SwarClarityView({
         )}
 
         {/* Sequence Strip */}
-        <div className="strip-scroll mt-4 flex items-center gap-2 overflow-x-auto pb-1">
+        <div className="strip-scroll mt-4 flex items-center gap-2 overflow-x-auto px-1.5 py-2">
           {mode.swaras.map((swaraId, idx) => {
             const isDone = completedIndices.includes(idx);
             const isCurr = !setComplete && idx === currentIndex;
