@@ -129,6 +129,22 @@ describe('Step-by-step Foundation Path & level unlocking', () => {
     expect(res.unlockedNewLevelId).toBeNull();
 
     res = recordExerciseCompletion(res.progress, 'level-3-alankars', 'l3-alankar-3-flow', 92, 24);
+    expect(res.unlockedNewLevelId).toBe('level-3b-adv-alankars');
+
+    res = recordExerciseCompletion(res.progress, 'level-3b-adv-alankars', 'l3b-mandra-wave', 91, 18);
     expect(res.unlockedNewLevelId).toBe('level-4-bhupali');
+  });
+
+  it('has valid swara IDs and sequential numbering across all 23 curriculum levels', () => {
+    expect(BANSURI_CURRICULUM.length).toBe(23);
+    const validIds = new Set(ALL_SWARAS.map((s) => s.id));
+    BANSURI_CURRICULUM.forEach((lvl, idx) => {
+      expect(lvl.number).toBe(idx + 1);
+      expect(lvl.exercises.some((e) => e.requiredForUnlock)).toBe(true);
+      lvl.focusSwaras.forEach((id) => expect(validIds.has(id)).toBe(true));
+      lvl.exercises.forEach((ex) => {
+        ex.sequence.forEach((id) => expect(validIds.has(id)).toBe(true));
+      });
+    });
   });
 });
