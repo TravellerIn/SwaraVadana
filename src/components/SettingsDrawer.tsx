@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CloudDownload, CloudUpload, Download, RotateCcw, Upload, X } from 'lucide-react';
 import { AppSettings, ProgressState, ThemeId, TolerancePreset } from '../core/types';
 import { TOLERANCE_CENTS } from '../core/swara';
@@ -34,6 +34,15 @@ export function SettingsDrawer({
   const [gistToken, setGistToken] = useState(() => loadGistConfig().token);
   const [gistId, setGistId] = useState(() => loadGistConfig().gistId);
   const [syncing, setSyncing] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [open, onClose]);
 
   if (!open) return null;
 
@@ -108,8 +117,14 @@ export function SettingsDrawer({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-ink/30 backdrop-blur-[2px]">
-      <div className="flex h-full w-full max-w-md flex-col bg-cream shadow-2xl">
+    <div
+      className="fixed inset-0 z-50 flex justify-end bg-ink/30 backdrop-blur-[2px]"
+      onClick={onClose}
+    >
+      <div
+        className="flex h-full w-full max-w-md flex-col bg-cream shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="flex items-center justify-between border-b border-sand px-6 py-4">
           <h2 className="font-display text-xl font-semibold text-ink">Studio Settings</h2>
           <button
