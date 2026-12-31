@@ -162,9 +162,8 @@ export function App() {
     if (!lvl) return;
     setSelectedLevelId(lvl.id);
     setSelectedSwaraId(lvl.focusSwaras[0] ?? 'G');
-    const firstFlow =
-      lvl.exercises.find((e) => e.requiredForUnlock) ?? lvl.exercises[0];
-    setSelectedExerciseId(firstFlow.id);
+    const firstExercise = lvl.exercises[0];
+    setSelectedExerciseId(firstExercise.id);
     setLastUnlockedLevelTitle(null);
     setSingleJustMatched(false);
     setSingleHoldProgress(0);
