@@ -66,10 +66,11 @@
   border-color: rgba(6, 78, 59, 0.12);
 }
 
-/* Midnight Theme — calm studio dark mode */
+/* Midnight Theme — calm, high-contrast studio dark mode across EVERY page */
 [data-theme='midnight'] {
   --ring-track: #1e293b;
   --accent: #2dd4bf;
+  color-scheme: dark;
 }
 [data-theme='midnight'] body {
   background-color: #0b1220;
@@ -81,84 +82,136 @@
   color: #e2e8f0;
 }
 [data-theme='midnight'] .studio-glass {
-  background-color: rgba(11, 18, 32, 0.86);
+  background-color: rgba(11, 18, 32, 0.88);
   border-color: rgba(148, 163, 184, 0.16);
 }
 [data-theme='midnight'] .today-hero-card {
-  background: linear-gradient(135deg, rgba(13, 42, 52, 0.94) 0%, rgba(15, 23, 42, 0.96) 55%, rgba(22, 33, 62, 0.94) 100%) !important;
+  background: linear-gradient(135deg, rgba(13, 42, 52, 0.96) 0%, rgba(15, 23, 42, 0.96) 55%, rgba(22, 33, 62, 0.96) 100%) !important;
   border-color: rgba(45, 212, 191, 0.25) !important;
 }
-[data-theme='midnight'] .text-teal-800,
-[data-theme='midnight'] .text-sky-800,
-[data-theme='midnight'] .text-jade-700,
-[data-theme='midnight'] .text-saffron-700 {
-  color: #5eead4 !important;
+
+/* Dark surfaces for all white / cream / sand cards & containers */
+[data-theme='midnight'] [class*='bg-white'],
+[data-theme='midnight'] [class*='bg-[#FBF6EE]'],
+[data-theme='midnight'] [class*='bg-[#FAF4E9]'] {
+  background-color: rgba(15, 23, 42, 0.9) !important;
+  border-color: rgba(148, 163, 184, 0.2) !important;
 }
-[data-theme='midnight'] .bg-sky-50\/90,
-[data-theme='midnight'] .bg-teal-100,
-[data-theme='midnight'] .bg-teal-50\/80 {
+[data-theme='midnight'] [class*='bg-cream'],
+[data-theme='midnight'] [class*='bg-sand'] {
+  background-color: rgba(30, 41, 59, 0.82) !important;
+  border-color: rgba(148, 163, 184, 0.2) !important;
+}
+
+/* Dark tinted selected / highlight / badge surfaces (fixes white-on-mint bugs!) */
+[data-theme='midnight'] [class*='bg-saffron-50'],
+[data-theme='midnight'] [class*='bg-teal-50'],
+[data-theme='midnight'] [class*='bg-sky-50'] {
   background-color: rgba(13, 148, 136, 0.22) !important;
+  border-color: rgba(45, 212, 191, 0.45) !important;
+}
+[data-theme='midnight'] [class*='bg-saffron-100'],
+[data-theme='midnight'] [class*='bg-teal-100'],
+[data-theme='midnight'] [class*='bg-sky-100'],
+[data-theme='midnight'] [class*='bg-bamboo-100'] {
+  background-color: rgba(20, 184, 166, 0.22) !important;
+  color: #99f6e4 !important;
   border-color: rgba(45, 212, 191, 0.35) !important;
 }
-[data-theme='midnight'] .bg-gradient-to-r.from-teal-100.to-sky-100 {
+[data-theme='midnight'] [class*='bg-jade-50'],
+[data-theme='midnight'] [class*='bg-jade-100'],
+[data-theme='midnight'] [class*='bg-emerald-50'],
+[data-theme='midnight'] [class*='bg-emerald-100'] {
+  background-color: rgba(16, 185, 129, 0.2) !important;
+  color: #6ee7b7 !important;
+  border-color: rgba(52, 211, 153, 0.35) !important;
+}
+[data-theme='midnight'] [class*='bg-rose-50'] {
+  background-color: rgba(244, 63, 94, 0.18) !important;
+  color: #fda4af !important;
+}
+[data-theme='midnight'] [class*='bg-gradient-to-r'][class*='from-teal-100'] {
   background: rgba(13, 148, 136, 0.24) !important;
   color: #99f6e4 !important;
 }
-[data-theme='midnight'] .bg-white,
-[data-theme='midnight'] .bg-white\/95,
-[data-theme='midnight'] .bg-white\/90,
-[data-theme='midnight'] .bg-white\/85,
-[data-theme='midnight'] .bg-white\/80,
-[data-theme='midnight'] .bg-white\/75,
-[data-theme='midnight'] .bg-\[\#FBF6EE\],
-[data-theme='midnight'] .bg-\[\#FAF4E9\] {
-  background-color: rgba(15, 23, 42, 0.88) !important;
-  border-color: rgba(148, 163, 184, 0.2) !important;
+
+/* Primary dark buttons (`bg-ink`) pop clearly as crisp teal in dark mode */
+[data-theme='midnight'] .bg-ink {
+  background-color: #0d9488 !important;
+  color: #f8fafc !important;
 }
-[data-theme='midnight'] .bg-cream,
-[data-theme='midnight'] .bg-cream\/80,
-[data-theme='midnight'] .bg-cream\/70,
-[data-theme='midnight'] .bg-cream\/60,
-[data-theme='midnight'] .bg-sand,
-[data-theme='midnight'] .bg-sand\/80,
-[data-theme='midnight'] .bg-sand\/70,
-[data-theme='midnight'] .bg-sand\/30 {
-  background-color: rgba(30, 41, 59, 0.78) !important;
-  border-color: rgba(148, 163, 184, 0.2) !important;
+[data-theme='midnight'] .bg-ink:hover {
+  background-color: #14b8a6 !important;
 }
+
+/* High-contrast text everywhere */
 [data-theme='midnight'] .text-ink,
 [data-theme='midnight'] .text-slate-900,
 [data-theme='midnight'] .text-slate-800,
+[data-theme='midnight'] .text-slate-700,
 [data-theme='midnight'] .text-stone-700,
 [data-theme='midnight'] .text-stone-600 {
-  color: #e2e8f0 !important;
+  color: #f1f5f9 !important;
 }
 [data-theme='midnight'] .text-slate-600,
+[data-theme='midnight'] .text-slate-500,
 [data-theme='midnight'] .text-stone-500,
-[data-theme='midnight'] .text-stone-400 {
+[data-theme='midnight'] .text-stone-400,
+[data-theme='midnight'] .text-slate-400 {
   color: #94a3b8 !important;
 }
-[data-theme='midnight'] .border-sand,
-[data-theme='midnight'] .border-stone-200\/70,
-[data-theme='midnight'] .border-stone-200\/80,
-[data-theme='midnight'] .border-teal-200\/70 {
-  border-color: rgba(148, 163, 184, 0.2) !important;
+[data-theme='midnight'] .text-teal-800,
+[data-theme='midnight'] .text-teal-700,
+[data-theme='midnight'] .text-sky-800,
+[data-theme='midnight'] .text-sky-700,
+[data-theme='midnight'] .text-saffron-800,
+[data-theme='midnight'] .text-saffron-700,
+[data-theme='midnight'] .text-bamboo-700 {
+  color: #5eead4 !important;
 }
-[data-theme='midnight'] .from-teal-50\/90 {
-  --tw-gradient-from: rgba(15, 36, 46, 0.92) var(--tw-gradient-from-position);
+[data-theme='midnight'] .text-jade-800,
+[data-theme='midnight'] .text-jade-700,
+[data-theme='midnight'] .text-emerald-800,
+[data-theme='midnight'] .text-emerald-700 {
+  color: #6ee7b7 !important;
 }
-[data-theme='midnight'] .via-white {
-  --tw-gradient-via: rgba(15, 23, 42, 0.94) var(--tw-gradient-via-position);
+[data-theme='midnight'] .text-indigo-600 {
+  color: #a5b4fc !important;
 }
-[data-theme='midnight'] .to-sky-50\/90 {
-  --tw-gradient-to: rgba(18, 30, 52, 0.92) var(--tw-gradient-to-position);
+[data-theme='midnight'] .text-cream {
+  color: #f8fafc !important;
+}
+
+/* SVG labels inside Bansuri, Digital Bansuri, and Taal wheel */
+[data-theme='midnight'] .fill-ink {
+  fill: #e2e8f0 !important;
+}
+[data-theme='midnight'] .fill-stone-600,
+[data-theme='midnight'] .fill-stone-500,
+[data-theme='midnight'] .fill-stone-400 {
+  fill: #94a3b8 !important;
+}
+[data-theme='midnight'] .fill-saffron-700 {
+  fill: #5eead4 !important;
+}
+
+/* Borders & inputs */
+[data-theme='midnight'] [class*='border-sand'],
+[data-theme='midnight'] [class*='border-stone-200'],
+[data-theme='midnight'] [class*='border-slate-200'],
+[data-theme='midnight'] [class*='border-bamboo-300'],
+[data-theme='midnight'] [class*='border-teal-200'] {
+  border-color: rgba(148, 163, 184, 0.22) !important;
 }
 [data-theme='midnight'] select,
 [data-theme='midnight'] input[type='text'],
 [data-theme='midnight'] input[type='password'] {
   background-color: #1e293b !important;
-  color: #e2e8f0 !important;
-  border-color: rgba(148, 163, 184, 0.28) !important;
+  color: #f1f5f9 !important;
+  border-color: rgba(148, 163, 184, 0.3) !important;
+}
+[data-theme='midnight'] .divide-sand > :not([hidden]) ~ :not([hidden]) {
+  border-color: rgba(148, 163, 184, 0.16) !important;
 }
 
 @layer components {
