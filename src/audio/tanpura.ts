@@ -12,10 +12,75 @@ class TanpuraEngine {
   private secondString: 'Pa' | 'Ma' | 'Ni' = 'Pa';
   private volume = 0.25;
   private referenceMuteUntil = 0;
+  private sustainNodes: {
+    osc1: OscillatorNode;
+    osc2: OscillatorNode;
+    env: GainNode;
+    freqHz: number;
+  } | null = null;
 
-  /** True while the app is playing a reference tone or guide (+ brief echo decay tail) */
+  /** True while the app is playing a reference tone, sustained note, or guide (+ brief echo decay tail) */
   isReferencePlaying(): boolean {
-    return typeof performance !== 'undefined' && performance.now() < this.referenceMuteUntil;
+    return (
+      Boolean(this.sustainNodes) ||
+      (typeof performance !== 'undefined' && performance.now() < this.referenceMuteUntil)
+    );
+  }
+
+  /** Smoothly sustain a target swara continuously so the learner can match it by ear */
+  startSustainedTone(freqHz: number): void {
+    this.stopSustainedTone();
+    const ctx = this.ensureContext();
+    const now = ctx.currentTime;
+
+    const osc1 = ctx.createOscillator();
+    const osc2 = ctx.createOscillator();
+    osc1.type = 'sine';
+    osc2.type = 'triangle';
+    osc1.frequency.setValueAtTime(freqHz, now);
+    osc2.frequency.setValueAtTime(freqHz * 2, now);
+
+    const g1 = ctx.createGain();
+    const g2 = ctx.createGain();
+    g1.gain.value = 0.16;
+    g2.gain.value = 0.03;
+
+    const env = ctx.createGain();
+    env.gain.setValueAtTime(0.0001, now);
+    env.gain.exponentialRampToValueAtTime(0.7, now + 0.18);
+
+    osc1.connect(g1);
+    osc2.connect(g2);
+    g1.connect(env);
+    g2.connect(env);
+    env.connect(ctx.destination);
+
+    osc1.start(now);
+    osc2.start(now);
+
+    this.sustainNodes = { osc1, osc2, env, freqHz };
+  }
+
+  stopSustainedTone(): void {
+    if (!this.sustainNodes || !this.ctx) {
+      this.sustainNodes = null;
+      return;
+    }
+    const { osc1, osc2, env } = this.sustainNodes;
+    const now = this.ctx.currentTime;
+    try {
+      env.gain.cancelScheduledValues(now);
+      env.gain.setValueAtTime(Math.max(0.0001, env.gain.value), now);
+      env.gain.exponentialRampToValueAtTime(0.0001, now + 0.15);
+      osc1.stop(now + 0.18);
+      osc2.stop(now + 0.18);
+    } catch {
+      // Already stopped
+    }
+    this.sustainNodes = null;
+    if (typeof performance !== 'undefined') {
+      this.referenceMuteUntil = Math.max(this.referenceMuteUntil, performance.now() + 350);
+    }
   }
 
   private ensureContext(): AudioContext {

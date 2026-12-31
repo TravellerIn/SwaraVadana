@@ -1,4 +1,5 @@
-import { Volume2, Wind } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Square, Volume2, Wind } from 'lucide-react';
 import { formatSwaraLabel, getSwara, getSwaraFrequency, getWesternNoteName } from '../core/swara';
 import { HoleState, ScriptMode } from '../core/types';
 import { getBansuriFingering } from '../instruments/bansuri/fingering';
@@ -32,6 +33,25 @@ export function BansuriDiagram({
   const freqHz = getSwaraFrequency(swaraId, saHz);
   const primaryLabel = formatSwaraLabel(swaraId, scriptMode, saHz);
   const westernLabel = getWesternNoteName(swaraId, saHz, true);
+  const [holding, setHolding] = useState(false);
+
+  // Stop sustained tone if note/scale changes or component unmounts
+  useEffect(() => {
+    setHolding(false);
+    return () => {
+      tanpura.stopSustainedTone();
+    };
+  }, [swaraId, saHz]);
+
+  const toggleHold = () => {
+    if (holding) {
+      tanpura.stopSustainedTone();
+      setHolding(false);
+    } else {
+      tanpura.startSustainedTone(freqHz);
+      setHolding(true);
+    }
+  };
 
   const breathClass =
     fingering.blowing === 'strong'
@@ -100,12 +120,38 @@ export function BansuriDiagram({
 
           <button
             type="button"
-            onClick={() => tanpura.playReferenceTone(freqHz)}
+            onClick={() => {
+              if (holding) {
+                tanpura.stopSustainedTone();
+                setHolding(false);
+              }
+              tanpura.playReferenceTone(freqHz);
+            }}
             className="inline-flex items-center gap-1.5 rounded-full border border-bamboo-300/60 bg-cream px-3 py-1 text-xs font-medium text-ink transition hover:border-saffron-400 hover:bg-saffron-50"
-            title="Play reference tone"
+            title="Play a short reference tone"
           >
             <Volume2 className="h-3.5 w-3.5 text-saffron-600" />
             Hear
+          </button>
+
+          <button
+            type="button"
+            onClick={toggleHold}
+            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition ${
+              holding
+                ? 'border-saffron-500 bg-saffron-500 text-white shadow-sm'
+                : 'border-bamboo-300/60 bg-white text-ink hover:border-saffron-400 hover:bg-saffron-50'
+            }`}
+            title="Hold this note continuously to match it by ear"
+          >
+            {holding ? (
+              <>
+                <Square className="h-3 w-3 fill-current" />
+                Stop
+              </>
+            ) : (
+              'Hold Tone'
+            )}
           </button>
         </div>
       </div>
