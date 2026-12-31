@@ -11,6 +11,12 @@ class TanpuraEngine {
   private saHz = 523.25;
   private secondString: 'Pa' | 'Ma' | 'Ni' = 'Pa';
   private volume = 0.25;
+  private referenceMuteUntil = 0;
+
+  /** True while the app is playing a reference tone or guide (+ brief echo decay tail) */
+  isReferencePlaying(): boolean {
+    return typeof performance !== 'undefined' && performance.now() < this.referenceMuteUntil;
+  }
 
   private ensureContext(): AudioContext {
     if (!this.ctx || this.ctx.state === 'closed') {
@@ -130,6 +136,14 @@ class TanpuraEngine {
 
   /** Play a clean flute-like reference tone so the learner hears the target swara */
   playReferenceTone(freqHz: number, durationSec = 1.15): void {
+    // Mute mic scoring while our own audio plays (+320ms room echo tail)
+    if (typeof performance !== 'undefined') {
+      this.referenceMuteUntil = Math.max(
+        this.referenceMuteUntil,
+        performance.now() + durationSec * 1000 + 320
+      );
+    }
+
     const ctx = this.ensureContext();
     const now = ctx.currentTime;
 

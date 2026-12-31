@@ -169,7 +169,7 @@ export function App() {
 
   // Single-note practice evaluation when on 'notes' tab
   useEffect(() => {
-    if (activeTab !== 'notes' || !listening) {
+    if (activeTab !== 'notes' || !listening || tanpura.isReferencePlaying()) {
       singleLastFrameRef.current = null;
       return;
     }

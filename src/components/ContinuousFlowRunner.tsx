@@ -99,7 +99,8 @@ export function ContinuousFlowRunner({
 
   // Continuous pitch evaluation loop
   useEffect(() => {
-    if (finished || !listening || !targetSwaraId) {
+    // Never count mic input while the website itself is playing the guide or a reference tone
+    if (finished || !listening || !targetSwaraId || isPlayingAlong || tanpura.isReferencePlaying()) {
       lastFrameRef.current = null;
       return;
     }
@@ -161,6 +162,7 @@ export function ContinuousFlowRunner({
     listening,
     finished,
     targetSwaraId,
+    isPlayingAlong,
     toleranceCents,
     holdDurationMs,
     currentIndex,
@@ -205,6 +207,8 @@ export function ContinuousFlowRunner({
       stopPlayAlong();
       return;
     }
+    holdAccumMsRef.current = 0;
+    setHoldProgress(0);
     setIsPlayingAlong(true);
     playIdxRef.current = 0;
 
@@ -403,9 +407,15 @@ export function ContinuousFlowRunner({
         </div>
       ) : (
         <>
+          {isPlayingAlong && listening && (
+            <div className="rounded-xl border border-saffron-300/60 bg-saffron-50 px-3.5 py-2 text-xs font-medium text-saffron-800">
+              Mic evaluation is paused while Play Along is playing so speaker audio won&apos;t auto-complete notes. Stop Guide to resume scoring.
+            </div>
+          )}
+
           <PitchMeter
-            listening={listening}
-            reading={reading}
+            listening={listening && !isPlayingAlong}
+            reading={isPlayingAlong ? null : reading}
             targetSwaraId={targetSwaraId}
             saHz={saHz}
             scriptMode={scriptMode}
