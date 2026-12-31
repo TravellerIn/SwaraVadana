@@ -4,8 +4,12 @@ import {
   CheckCircle2,
   CircleDot,
   Flame,
+  Gauge,
   GraduationCap,
+  Music,
+  Music2,
   Sparkles,
+  Trophy,
   Wind,
 } from 'lucide-react';
 import { LessonLevel, ProgressState } from '../core/types';
@@ -39,7 +43,6 @@ export function TodayView({
   onOpenTaal,
   onOpenTuner,
 }: TodayViewProps) {
-  // Find the next unlocked level that isn't fully completed yet
   const nextLevel: LessonLevel =
     BANSURI_CURRICULUM.find((lvl) => {
       const unlocked = progress.unlockedLevels.includes(lvl.id);
@@ -55,20 +58,12 @@ export function TodayView({
   const totalExercisesCount = BANSURI_CURRICULUM.reduce((sum, l) => sum + l.exercises.length, 0);
   const overallPct = Math.round((completedExercisesCount / totalExercisesCount) * 100);
 
-  // Daily habit checklist
   const warmupDone = steadySecondsToday >= 30;
-  const practiceDone =
-    progress.lastPracticeDate === new Date().toISOString().slice(0, 10) &&
-    completedExercisesCount > 0;
-  const stepsDoneCount = (warmupDone ? 1 : 0) + (practiceDone ? 1 : 0);
-
-  // Real 15-minute daily practice goal ring (900 seconds)
   const dailyGoalSeconds = 15 * 60;
   const dailyGoalPct = Math.min(100, Math.round((practiceSecondsToday / dailyGoalSeconds) * 100));
   const minsLeft = Math.max(0, Math.ceil((dailyGoalSeconds - practiceSecondsToday) / 60));
 
-  // Ring geometry
-  const radius = 52;
+  const radius = 50;
   const circumference = 2 * Math.PI * radius;
   const dashOffset = circumference * (1 - dailyGoalPct / 100);
 
@@ -82,7 +77,9 @@ export function TodayView({
   const badges = [
     {
       label: 'First Breath',
-      unlocked: Object.keys(progress.practicedSwaras).length > 0 || (progress.totalSteadySeconds ?? 0) >= 3,
+      unlocked:
+        Object.keys(progress.practicedSwaras).length > 0 ||
+        (progress.totalSteadySeconds ?? 0) >= 3,
     },
     {
       label: 'Steady Hand',
@@ -98,205 +95,250 @@ export function TodayView({
     },
   ];
 
+  const eqHeights = [18, 34, 24, 42, 28, 38, 20, 32, 16];
+
   return (
-    <div className="space-y-6">
-      {/* Hero Daily Riyaz Banner */}
-      <div className="today-hero-card animate-fade-in grid grid-cols-1 gap-5 rounded-3xl border border-teal-200/70 bg-gradient-to-br from-teal-50/90 via-white to-sky-50/90 p-6 shadow-[0_18px_50px_-20px_rgba(13,148,136,0.2)] md:grid-cols-[1fr_auto] md:items-center sm:p-7">
-        <div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-teal-100 to-sky-100 px-3 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-teal-800 ring-1 ring-teal-300/60">
-            <Flame className="h-3.5 w-3.5 text-teal-600" />
-            Today&apos;s Riyaz · {progress.streakDays} day streak
-          </span>
-          <h2 className="mt-2 font-display text-3xl font-semibold text-slate-900">
-            {greeting} — ready for a calm session?
-          </h2>
-          <p className="mt-1.5 max-w-xl text-sm text-slate-600">
-            Tuned to <strong className="text-teal-800">{scaleLabel}</strong>. A short 10-minute daily habit beats one long
-            weekend session — warm up your breath, take one step on your path, and unwind with
-            Taal.
-          </p>
-
-          <div className="mt-5 flex flex-wrap gap-2.5">
-            <button
-              type="button"
-              onClick={() => onContinueLesson(nextLevel.id)}
-              className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-teal-600 to-cyan-600 px-5 py-2.5 text-sm font-semibold text-white shadow-md transition hover:from-teal-700 hover:to-cyan-700"
-            >
-              Continue: {nextLevel.title}
-              <ArrowRight className="h-4 w-4" />
-            </button>
-            <button
-              type="button"
-              onClick={onOpenClarity}
-              className="inline-flex items-center gap-2 rounded-full border border-sky-300 bg-sky-50/90 px-4 py-2.5 text-sm font-semibold text-sky-800 transition hover:bg-sky-100"
-            >
-              <Sparkles className="h-4 w-4 text-sky-600" />
-              Long-Note Warm-Up
-            </button>
-          </div>
-        </div>
-
-        {/* Daily Goal Ring */}
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-sand bg-cream/70 px-6 py-4">
-          <div className="relative h-32 w-32">
-            <svg viewBox="0 0 128 128" className="h-full w-full -rotate-90">
-              <circle
-                cx="64"
-                cy="64"
-                r={radius}
-                fill="none"
-                stroke="var(--ring-track)"
-                strokeWidth="10"
-              />
-              <circle
-                cx="64"
-                cy="64"
-                r={radius}
-                fill="none"
-                stroke={dailyGoalPct >= 100 ? '#10B981' : 'var(--accent)'}
-                strokeWidth="10"
-                strokeLinecap="round"
-                strokeDasharray={circumference}
-                strokeDashoffset={dashOffset}
-                className="transition-[stroke-dashoffset] duration-300"
-              />
-            </svg>
-            <div className="absolute inset-0 flex flex-col items-center justify-center">
-              <span className="font-display text-2xl font-semibold text-ink">
-                {formatMinutesSeconds(practiceSecondsToday)}
+    <div className="animate-fade-in space-y-5">
+      {/* Catchy Studio Hero */}
+      <div className="today-hero-card relative overflow-hidden rounded-[2rem] border border-teal-200/70 bg-gradient-to-br from-teal-50/90 via-white to-sky-50/90 p-6 shadow-[0_20px_60px_-24px_rgba(13,148,136,0.28)] sm:p-8">
+        <div className="relative z-10 grid grid-cols-1 gap-6 md:grid-cols-[1fr_auto] md:items-center">
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-teal-600 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white shadow-sm">
+                <Flame className="h-3.5 w-3.5" />
+                {progress.streakDays} day streak
               </span>
-              <span className="text-[10px] font-medium text-stone-500">of 15 min</span>
+              <span className="inline-flex items-center gap-1 rounded-full bg-sky-100/90 px-3 py-1 text-[11px] font-bold text-sky-800">
+                <Music className="h-3 w-3" /> {scaleLabel}
+              </span>
+            </div>
+
+            <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
+              {greeting}. Let&apos;s play.
+            </h2>
+
+            {/* Subtle animated equalizer vibe */}
+            <div className="mt-3 flex items-end gap-1" aria-hidden="true">
+              {eqHeights.map((h, i) => (
+                <span
+                  key={i}
+                  className="eq-bar w-1.5 rounded-full bg-gradient-to-t from-teal-500 to-sky-400"
+                  style={{
+                    height: `${h}px`,
+                    animationDelay: `${i * 0.12}s`,
+                  }}
+                />
+              ))}
+              <span className="ml-2 pb-1 text-xs font-semibold text-teal-700">
+                Next: Level {nextLevel.number} · {nextLevel.title}
+              </span>
+            </div>
+
+            <div className="mt-5 flex flex-wrap gap-2.5">
+              <button
+                type="button"
+                onClick={() => onContinueLesson(nextLevel.id)}
+                className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-teal-600 to-cyan-600 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-teal-600/25 transition-all hover:-translate-y-0.5 hover:from-teal-500 hover:to-cyan-500"
+              >
+                Continue Playing
+                <ArrowRight className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={onOpenClarity}
+                className="inline-flex items-center gap-2 rounded-2xl border border-sky-300/80 bg-white/90 px-5 py-3 text-sm font-bold text-sky-800 shadow-sm transition-all hover:-translate-y-0.5 hover:bg-sky-50"
+              >
+                <Sparkles className="h-4 w-4 text-sky-500" />
+                Swar Clarity
+              </button>
             </div>
           </div>
-          <span className="mt-2 font-mono text-[11px] text-stone-500">
-            {minsLeft === 0 ? 'Goal met! 🎉' : `${minsLeft}m to go · ${stepsDoneCount}/2 core`}
-          </span>
+
+          {/* Sleek Daily Goal Ring */}
+          <div className="flex flex-col items-center justify-center rounded-3xl border border-teal-200/50 bg-white/75 px-7 py-5 shadow-sm backdrop-blur-sm">
+            <div className="relative h-28 w-28">
+              <svg viewBox="0 0 120 120" className="h-full w-full -rotate-90">
+                <circle
+                  cx="60"
+                  cy="60"
+                  r={radius}
+                  fill="none"
+                  stroke="var(--ring-track)"
+                  strokeWidth="10"
+                />
+                <circle
+                  cx="60"
+                  cy="60"
+                  r={radius}
+                  fill="none"
+                  stroke={dailyGoalPct >= 100 ? '#10B981' : 'var(--accent)'}
+                  strokeWidth="10"
+                  strokeLinecap="round"
+                  strokeDasharray={circumference}
+                  strokeDashoffset={dashOffset}
+                  className="transition-[stroke-dashoffset] duration-300"
+                />
+              </svg>
+              <div className="absolute inset-0 flex flex-col items-center justify-center">
+                <span className="text-2xl font-extrabold tracking-tight text-slate-900">
+                  {formatMinutesSeconds(practiceSecondsToday)}
+                </span>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  of 15m
+                </span>
+              </div>
+            </div>
+            <span className="mt-2 text-xs font-bold text-teal-700">
+              {minsLeft === 0 ? 'Daily goal hit!' : `${minsLeft}m left today`}
+            </span>
+          </div>
         </div>
       </div>
 
-      {/* 3-Step Daily Habit Flow */}
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+      {/* Punchy Quick-Stats Bento Ribbon */}
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div className="rounded-2xl border border-stone-200/70 bg-white/90 p-4 shadow-sm">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+            Path Cleared
+          </div>
+          <div className="mt-1 flex items-baseline gap-1.5">
+            <span className="text-2xl font-extrabold text-slate-900">{overallPct}%</span>
+            <span className="text-xs font-semibold text-teal-600">
+              {completedExercisesCount}/{totalExercisesCount}
+            </span>
+          </div>
+        </div>
+        <div className="rounded-2xl border border-stone-200/70 bg-white/90 p-4 shadow-sm">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+            Steady Hold
+          </div>
+          <div className="mt-1 flex items-baseline gap-1.5">
+            <span className="text-2xl font-extrabold text-slate-900">
+              {Math.round(steadySecondsToday)}s
+            </span>
+            <span className="text-xs font-semibold text-sky-600">today</span>
+          </div>
+        </div>
+        <div className="rounded-2xl border border-stone-200/70 bg-white/90 p-4 shadow-sm">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+            Unlocked
+          </div>
+          <div className="mt-1 flex items-baseline gap-1.5">
+            <span className="text-2xl font-extrabold text-slate-900">
+              {progress.unlockedLevels.length}
+            </span>
+            <span className="text-xs font-semibold text-indigo-600">
+              of {BANSURI_CURRICULUM.length}
+            </span>
+          </div>
+        </div>
+        <div className="rounded-2xl border border-stone-200/70 bg-white/90 p-4 shadow-sm">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+            Badges
+          </div>
+          <div className="mt-1 flex items-baseline gap-1.5">
+            <span className="text-2xl font-extrabold text-slate-900">
+              {badges.filter((b) => b.unlocked).length}
+            </span>
+            <span className="text-xs font-semibold text-emerald-600">earned</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Modern Feature Bento Cards */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <button
           type="button"
           onClick={onOpenClarity}
-          className="group flex flex-col rounded-3xl border border-stone-200/70 bg-white/90 p-5 text-left shadow-soft transition-all hover:-translate-y-0.5 hover:border-saffron-400 hover:shadow-card"
+          className="group flex flex-col rounded-3xl border border-stone-200/70 bg-white/90 p-5 text-left shadow-sm transition-all hover:-translate-y-1 hover:border-sky-400 hover:shadow-lg"
         >
           <div className="flex items-center justify-between">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-sky-400 to-cyan-500 text-white shadow-sm">
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-400 to-cyan-500 text-white shadow-md shadow-sky-400/30">
               <Wind className="h-5 w-5" />
             </div>
-            {warmupDone ? (
-              <CheckCircle2 className="h-5 w-5 text-jade-600" />
-            ) : (
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-stone-400">
-                Step 1
-              </span>
-            )}
+            {warmupDone && <CheckCircle2 className="h-5 w-5 text-emerald-500" />}
           </div>
-          <h3 className="mt-3 font-display text-lg font-semibold text-ink">
-            Start with Long Notes
-          </h3>
-          <p className="mt-1 text-xs leading-relaxed text-stone-600">
-            Hold steady notes in Swar Clarity for 2–3 minutes to center your breath and tone.
+          <h3 className="mt-4 text-base font-extrabold text-slate-900">Long Notes</h3>
+          <p className="mt-0.5 text-xs font-medium text-slate-500">
+            10 Thaats · steady hold ring
           </p>
-          <span className="mt-auto pt-3 text-xs font-semibold text-saffron-700">
-            {Math.round(steadySecondsToday)}s / 30s warm-up →
-          </span>
         </button>
 
         <button
           type="button"
           onClick={() => onContinueLesson(nextLevel.id)}
-          className="group flex flex-col rounded-3xl border border-stone-200/70 bg-white/90 p-5 text-left shadow-soft transition-all hover:-translate-y-0.5 hover:border-saffron-400 hover:shadow-card"
+          className="group flex flex-col rounded-3xl border border-stone-200/70 bg-white/90 p-5 text-left shadow-sm transition-all hover:-translate-y-1 hover:border-teal-400 hover:shadow-lg"
         >
-          <div className="flex items-center justify-between">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-teal-500 to-cyan-600 text-white shadow-sm">
-              <GraduationCap className="h-5 w-5" />
-            </div>
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-stone-400">
-              Step 2
-            </span>
+          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-500 to-emerald-500 text-white shadow-md shadow-teal-500/30">
+            <GraduationCap className="h-5 w-5" />
           </div>
-          <h3 className="mt-3 font-display text-lg font-semibold text-ink">
-            {nextLevel.title}
-          </h3>
-          <p className="mt-1 text-xs leading-relaxed text-stone-600">{nextLevel.subtitle}</p>
-          <span className="mt-auto pt-3 text-xs font-semibold text-ink">
-            Level {nextLevel.number} · {nextLevel.exercises.length} exercises →
-          </span>
+          <h3 className="mt-4 text-base font-extrabold text-slate-900">Next Step</h3>
+          <p className="mt-0.5 truncate text-xs font-medium text-slate-500">{nextLevel.title}</p>
         </button>
 
         <button
           type="button"
           onClick={onOpenTaal}
-          className="group flex flex-col rounded-3xl border border-stone-200/70 bg-white/90 p-5 text-left shadow-soft transition-all hover:-translate-y-0.5 hover:border-saffron-400 hover:shadow-card"
+          className="group flex flex-col rounded-3xl border border-stone-200/70 bg-white/90 p-5 text-left shadow-sm transition-all hover:-translate-y-1 hover:border-indigo-400 hover:shadow-lg"
         >
-          <div className="flex items-center justify-between">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-sm">
-              <CircleDot className="h-5 w-5" />
-            </div>
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-stone-400">
-              Step 3
-            </span>
+          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-500 text-white shadow-md shadow-indigo-500/30">
+            <CircleDot className="h-5 w-5" />
           </div>
-          <h3 className="mt-3 font-display text-lg font-semibold text-ink">
-            Play with Taal &amp; Drone
-          </h3>
-          <p className="mt-1 text-xs leading-relaxed text-stone-600">
-            Lock in rhythm with Teentaal, Jhaptaal, or a single-note Surpeti drone.
+          <h3 className="mt-4 text-base font-extrabold text-slate-900">Taal &amp; Drone</h3>
+          <p className="mt-0.5 text-xs font-medium text-slate-500">
+            Beat wheel · Surpeti
           </p>
-          <span className="mt-auto pt-3 text-xs font-semibold text-jade-700">
-            Open Taal Studio →
-          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={onOpenTuner}
+          className="group flex flex-col rounded-3xl border border-stone-200/70 bg-white/90 p-5 text-left shadow-sm transition-all hover:-translate-y-1 hover:border-cyan-400 hover:shadow-lg"
+        >
+          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-500 to-blue-500 text-white shadow-md shadow-cyan-500/30">
+            <Gauge className="h-5 w-5" />
+          </div>
+          <h3 className="mt-4 text-base font-extrabold text-slate-900">Auto Tuner</h3>
+          <p className="mt-0.5 text-xs font-medium text-slate-500">
+            Detect flute scale fast
+          </p>
         </button>
       </div>
 
-      {/* Progress & Quick Tuner Strip */}
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <div className="rounded-2xl border border-sand bg-white/90 p-5 shadow-soft">
-          <div className="flex items-center justify-between text-xs font-semibold text-stone-500">
-            <span className="uppercase tracking-wider">Overall Path Progress</span>
-            <span className="font-mono text-ink">
-              {completedExercisesCount}/{totalExercisesCount} ({overallPct}%)
-            </span>
+      {/* Achievements & Progress Strip */}
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-stone-200/70 bg-white/90 p-5 shadow-sm">
+        <div className="flex items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-500 text-white shadow-sm">
+            <Trophy className="h-5 w-5" />
           </div>
-          <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-sand">
-            <div
-              className="h-full rounded-full bg-saffron-500 transition-all duration-300"
-              style={{ width: `${overallPct}%` }}
-            />
-          </div>
-          <div className="mt-4 flex flex-wrap gap-1.5">
-            {badges.map((b) => (
-              <span
-                key={b.label}
-                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold ${
-                  b.unlocked ? 'bg-jade-100 text-jade-700' : 'bg-sand/70 text-stone-400'
-                }`}
-              >
-                <Award className="h-3 w-3" />
-                {b.label}
-              </span>
-            ))}
-          </div>
-        </div>
-
-        <div className="flex flex-col justify-between rounded-2xl border border-sand bg-cream/80 p-5 shadow-soft">
           <div>
-            <h3 className="font-display text-lg font-semibold text-ink">Quick Tuning Check</h3>
-            <p className="mt-1 text-xs leading-relaxed text-stone-600">
-              Unsure about your flute&apos;s pitch today? Open the Tuner to auto-detect your base
-              scale or lock your neutral Sa angle in 5 seconds.
-            </p>
+            <div className="text-sm font-extrabold text-slate-900">Your Milestones</div>
+            <div className="text-xs font-medium text-slate-500">
+              {badges.filter((b) => b.unlocked).length} of {badges.length} unlocked
+            </div>
           </div>
-          <button
-            type="button"
-            onClick={onOpenTuner}
-            className="mt-4 inline-flex w-fit items-center gap-1.5 rounded-full border border-bamboo-300/60 bg-white px-4 py-2 text-xs font-semibold text-ink transition hover:border-saffron-400 hover:bg-saffron-50"
-          >
-            Open Tuner <ArrowRight className="h-3.5 w-3.5" />
-          </button>
         </div>
+        <div className="flex flex-wrap gap-2">
+          {badges.map((b) => (
+            <span
+              key={b.label}
+              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold ${
+                b.unlocked
+                  ? 'bg-emerald-100 text-emerald-800'
+                  : 'bg-sand/80 text-slate-400'
+              }`}
+            >
+              <Award className="h-3.5 w-3.5" />
+              {b.label}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      {/* Subtle shortcut hint */}
+      <div className="flex items-center justify-center gap-1.5 pb-1 text-xs font-medium text-slate-400">
+        <Music2 className="h-3.5 w-3.5" />
+        <span>Tip: try the Songs tab with Scrolling Note Roll for instant fun!</span>
       </div>
     </div>
   );
