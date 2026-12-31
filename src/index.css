@@ -1,0 +1,72 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    background-color: #faf6f0;
+    color: #1c1917;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: 'Fraunces', Georgia, serif;
+  }
+}
+
+@keyframes breathFlow {
+  0% {
+    stroke-dashoffset: 28;
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 0.85;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0.2;
+  }
+}
+
+.animate-breath {
+  stroke-dasharray: 6 8;
+  animation: breathFlow 1.6s linear infinite;
+}
+
+.animate-breath-fast {
+  stroke-dasharray: 7 7;
+  animation: breathFlow 0.9s linear infinite;
+}
+
+.animate-breath-slow {
+  stroke-dasharray: 5 9;
+  animation: breathFlow 2.3s linear infinite;
+}
+
+@keyframes softFloat {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-2px);
+  }
+}
+
+.animate-soft-float {
+  animation: softFloat 2.4s ease-in-out infinite;
+}
+
+/* Custom thin scrollbars for sequence strips */
+.strip-scroll::-webkit-scrollbar {
+  height: 6px;
+}
+.strip-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.strip-scroll::-webkit-scrollbar-thumb {
+  background: rgba(166, 124, 61, 0.35);
+  border-radius: 9999px;
+}

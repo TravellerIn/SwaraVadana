@@ -1,0 +1,628 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  BookOpen,
+  CheckCircle2,
+  Flame,
+  Lock,
+  Music,
+  Radio,
+  Settings,
+  Sparkles,
+  Target,
+  Waves,
+} from 'lucide-react';
+import { MicPitchEngine } from './audio/pitchDetector';
+import { tanpura } from './audio/tanpura';
+import { BansuriDiagram } from './components/BansuriDiagram';
+import { ContinuousFlowRunner } from './components/ContinuousFlowRunner';
+import { PitchMeter } from './components/PitchMeter';
+import { SettingsDrawer } from './components/SettingsDrawer';
+import { formatSwaraSequence, getSwara, TOLERANCE_CENTS } from './core/swara';
+import { AppSettings, PitchReading, ProgressState } from './core/types';
+import { BANSURI_CURRICULUM, getLevelById } from './instruments/bansuri/curriculum';
+import { BANSURI_SCALES, getScaleById } from './instruments/bansuri/scales';
+import {
+  loadProgress,
+  loadSettings,
+  recordExerciseCompletion,
+  recordSwaraPractice,
+  resetProgress,
+  saveSettings,
+} from './storage/localStore';
+
+type TabId = 'intro' | 'notes' | 'flow';
+
+export function App() {
+  const [settings, setSettings] = useState<AppSettings>(() => loadSettings());
+  const [progress, setProgress] = useState<ProgressState>(() => loadProgress());
+  const [selectedLevelId, setSelectedLevelId] = useState<string>(BANSURI_CURRICULUM[0].id);
+  const [activeTab, setActiveTab] = useState<TabId>('intro');
+  const [selectedSwaraId, setSelectedSwaraId] = useState<string>('S');
+  const [selectedExerciseId, setSelectedExerciseId] = useState<string>(
+    BANSURI_CURRICULUM[0].exercises[0].id
+  );
+  const [settingsOpen, setSettingsOpen] = useState(false);
+
+  // Audio / Mic state
+  const micRef = useRef<MicPitchEngine | null>(null);
+  const [listening, setListening] = useState(false);
+  const [micError, setMicError] = useState<string | null>(null);
+  const [reading, setReading] = useState<PitchReading | null>(null);
+  const [singleHoldProgress, setSingleHoldProgress] = useState(0);
+  const [singleJustMatched, setSingleJustMatched] = useState(false);
+  const [lastUnlockedLevelTitle, setLastUnlockedLevelTitle] = useState<string | null>(null);
+
+  const singleHoldAccumRef = useRef(0);
+  const singleLastFrameRef = useRef<number | null>(null);
+  const singleCooldownRef = useRef(0);
+
+  const currentScale = useMemo(() => getScaleById(settings.scaleId), [settings.scaleId]);
+  const toleranceCents = TOLERANCE_CENTS[settings.tolerancePreset];
+
+  const currentLevel = useMemo(
+    () => getLevelById(selectedLevelId) ?? BANSURI_CURRICULUM[0],
+    [selectedLevelId]
+  );
+
+  const currentExercise = useMemo(
+    () =>
+      currentLevel.exercises.find((e) => e.id === selectedExerciseId) ??
+      currentLevel.exercises[0],
+    [currentLevel, selectedExerciseId]
+  );
+
+  // Keep latest scale & allowed swaras accessible inside the mic RAF callback
+  const audioParamsRef = useRef({ saHz: currentScale.saHz, allowedSwaras: undefined as string[] | undefined });
+  useEffect(() => {
+    audioParamsRef.current = {
+      saHz: currentScale.saHz,
+      allowedSwaras: undefined,
+    };
+  }, [currentScale.saHz]);
+
+  // Keep Tanpura synced with settings
+  useEffect(() => {
+    if (settings.droneEnabled) {
+      tanpura.start(currentScale.saHz, settings.tanpuraSecondString, settings.droneVolume);
+    } else {
+      tanpura.stop();
+    }
+  }, [settings.droneEnabled, settings.tanpuraSecondString, settings.droneVolume, currentScale.saHz]);
+
+  // Clean up on unmount
+  useEffect(() => {
+    return () => {
+      micRef.current?.stop();
+      tanpura.stop();
+    };
+  }, []);
+
+  // When changing level, reset focused swara & exercise
+  const handleSelectLevel = (levelId: string) => {
+    const isUnlocked = progress.unlockedLevels.includes(levelId);
+    if (!isUnlocked) return;
+    const lvl = getLevelById(levelId);
+    if (!lvl) return;
+    setSelectedLevelId(lvl.id);
+    setSelectedSwaraId(lvl.focusSwaras[0] ?? 'S');
+    const firstFlow =
+      lvl.exercises.find((e) => e.requiredForUnlock) ?? lvl.exercises[0];
+    setSelectedExerciseId(firstFlow.id);
+    setLastUnlockedLevelTitle(null);
+    setSingleJustMatched(false);
+    setSingleHoldProgress(0);
+    singleHoldAccumRef.current = 0;
+  };
+
+  const handleUpdateSettings = (patch: Partial<AppSettings>) => {
+    setSettings((prev) => {
+      const next = { ...prev, ...patch };
+      saveSettings(next);
+      return next;
+    });
+  };
+
+  const toggleListen = useCallback(async () => {
+    setMicError(null);
+    if (!micRef.current) {
+      micRef.current = new MicPitchEngine();
+    }
+    if (micRef.current.isRunning()) {
+      micRef.current.stop();
+      setListening(false);
+      setReading(null);
+      setSingleHoldProgress(0);
+      singleHoldAccumRef.current = 0;
+      return;
+    }
+
+    try {
+      await micRef.current.start(
+        () => audioParamsRef.current,
+        (nextReading) => setReading(nextReading)
+      );
+      setListening(true);
+    } catch (err) {
+      const msg =
+        err instanceof Error
+          ? err.message
+          : 'Microphone access denied. Please allow mic permission in your browser.';
+      setMicError(msg);
+      setListening(false);
+    }
+  }, []);
+
+  // Single-note practice evaluation when on 'notes' tab
+  useEffect(() => {
+    if (activeTab !== 'notes' || !listening) {
+      singleLastFrameRef.current = null;
+      return;
+    }
+
+    const now = performance.now();
+    if (now < singleCooldownRef.current) {
+      singleLastFrameRef.current = now;
+      return;
+    }
+
+    const dt = singleLastFrameRef.current ? Math.min(120, now - singleLastFrameRef.current) : 16;
+    singleLastFrameRef.current = now;
+
+    const match =
+      reading?.closestSwara?.id === selectedSwaraId &&
+      Math.abs(reading?.centsOff ?? 999) <= toleranceCents;
+
+    if (match) {
+      singleHoldAccumRef.current += dt;
+      setSingleHoldProgress(Math.min(1, singleHoldAccumRef.current / settings.holdDurationMs));
+      if (singleHoldAccumRef.current >= settings.holdDurationMs) {
+        singleHoldAccumRef.current = 0;
+        singleCooldownRef.current = now + 750;
+        setSingleHoldProgress(1);
+        setSingleJustMatched(true);
+        setProgress((prev) => recordSwaraPractice(prev, selectedSwaraId));
+        window.setTimeout(() => {
+          setSingleJustMatched(false);
+          setSingleHoldProgress(0);
+        }, 900);
+      }
+    } else {
+      singleHoldAccumRef.current = Math.max(0, singleHoldAccumRef.current - dt * 0.4);
+      setSingleHoldProgress(Math.min(1, singleHoldAccumRef.current / settings.holdDurationMs));
+    }
+  }, [activeTab, listening, reading, selectedSwaraId, toleranceCents, settings.holdDurationMs]);
+
+  const handleFlowComplete = useCallback(
+    (accuracy: number, elapsedSec: number) => {
+      setProgress((prev) => {
+        const result = recordExerciseCompletion(
+          prev,
+          currentLevel.id,
+          currentExercise.id,
+          accuracy,
+          elapsedSec
+        );
+        if (result.unlockedNewLevelId) {
+          const unlockedLvl = getLevelById(result.unlockedNewLevelId);
+          setLastUnlockedLevelTitle(
+            unlockedLvl ? `Level ${unlockedLvl.number}: ${unlockedLvl.title}` : null
+          );
+        }
+        return result.progress;
+      });
+    },
+    [currentLevel.id, currentExercise.id]
+  );
+
+  const completedTotalExercises = Object.keys(progress.completedExercises).length;
+  const totalExercisesInApp = BANSURI_CURRICULUM.reduce((acc, l) => acc + l.exercises.length, 0);
+
+  return (
+    <div className="min-h-screen bg-cream text-ink">
+      {/* Top Studio Header */}
+      <header className="sticky top-0 z-30 border-b border-bamboo-300/35 bg-cream/90 backdrop-blur-md">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-ink text-saffron-300 shadow-sm">
+              <Music className="h-5 w-5" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h1 className="font-display text-xl font-semibold tracking-tight text-ink">
+                  SwaraVadana
+                </h1>
+                <span className="hidden rounded-full bg-bamboo-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-bamboo-700 sm:inline-block">
+                  Bansuri · Phase 1
+                </span>
+              </div>
+              <p className="text-[11px] text-stone-500">
+                Hindustani Flute Studio · Guitar coming in Phase N
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {/* Base scale quick picker */}
+            <select
+              value={settings.scaleId}
+              onChange={(e) => handleUpdateSettings({ scaleId: e.target.value })}
+              className="rounded-full border border-bamboo-300/60 bg-white px-3 py-1.5 text-xs font-semibold text-ink focus:border-saffron-500 focus:outline-none"
+              aria-label="Select bansuri scale"
+            >
+              {BANSURI_SCALES.map((s) => (
+                <option key={s.id} value={s.id}>
+                  Scale: {s.label}
+                </option>
+              ))}
+            </select>
+
+            {/* Tanpura drone toggle */}
+            <button
+              type="button"
+              onClick={() => handleUpdateSettings({ droneEnabled: !settings.droneEnabled })}
+              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+                settings.droneEnabled
+                  ? 'bg-saffron-500 text-white shadow-sm'
+                  : 'border border-bamboo-300/60 bg-white text-ink hover:bg-saffron-50'
+              }`}
+            >
+              <Radio className={`h-3.5 w-3.5 ${settings.droneEnabled ? 'animate-pulse' : ''}`} />
+              Tanpura {settings.droneEnabled ? 'On' : 'Off'}
+            </button>
+
+            {/* Streak badge */}
+            <div
+              className="hidden items-center gap-1 rounded-full bg-sand px-3 py-1.5 text-xs font-semibold text-bamboo-700 sm:inline-flex"
+              title="Practice streak"
+            >
+              <Flame className="h-3.5 w-3.5 text-saffron-600" />
+              <span>{progress.streakDays}d</span>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setSettingsOpen(true)}
+              className="rounded-full border border-bamboo-300/60 bg-white p-2 text-ink transition hover:bg-sand"
+              aria-label="Open studio settings"
+            >
+              <Settings className="h-4 w-4" />
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Content Layout */}
+      <main className="mx-auto grid max-w-7xl grid-cols-1 gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[290px_1fr]">
+        {/* Left Sidebar: Curriculum Journey */}
+        <aside className="space-y-4">
+          <div className="rounded-2xl border border-bamboo-300/40 bg-white/85 p-4 shadow-soft">
+            <div className="mb-2 flex items-center justify-between text-xs font-semibold text-stone-500">
+              <span className="uppercase tracking-wider">Learning Path</span>
+              <span className="font-mono text-ink">
+                {completedTotalExercises}/{totalExercisesInApp}
+              </span>
+            </div>
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-sand">
+              <div
+                className="h-full rounded-full bg-saffron-500 transition-all duration-300"
+                style={{
+                  width: `${Math.round((completedTotalExercises / totalExercisesInApp) * 100)}%`,
+                }}
+              />
+            </div>
+
+            <nav className="mt-4 space-y-2">
+              {BANSURI_CURRICULUM.map((lvl) => {
+                const isUnlocked = progress.unlockedLevels.includes(lvl.id);
+                const isSelected = lvl.id === currentLevel.id;
+                const reqExercises = lvl.exercises.filter((e) => e.requiredForUnlock);
+                const isCompleted =
+                  reqExercises.length > 0 &&
+                  reqExercises.every((e) => Boolean(progress.completedExercises[e.id]));
+
+                return (
+                  <button
+                    key={lvl.id}
+                    type="button"
+                    disabled={!isUnlocked}
+                    onClick={() => handleSelectLevel(lvl.id)}
+                    className={`flex w-full items-start gap-3 rounded-xl border p-3 text-left transition ${
+                      isSelected
+                        ? 'border-saffron-400 bg-saffron-50/90 shadow-sm'
+                        : isUnlocked
+                          ? 'border-sand bg-cream/60 hover:border-bamboo-300 hover:bg-white'
+                          : 'cursor-not-allowed border-sand/60 bg-sand/30 opacity-65'
+                    }`}
+                  >
+                    <div
+                      className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
+                        isCompleted
+                          ? 'bg-jade-500 text-white'
+                          : isSelected
+                            ? 'bg-saffron-500 text-white'
+                            : isUnlocked
+                              ? 'bg-bamboo-100 text-bamboo-700'
+                              : 'bg-stone-200 text-stone-500'
+                      }`}
+                    >
+                      {isCompleted ? (
+                        <CheckCircle2 className="h-4 w-4" />
+                      ) : isUnlocked ? (
+                        lvl.number
+                      ) : (
+                        <Lock className="h-3.5 w-3.5" />
+                      )}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center justify-between gap-1">
+                        <span className="truncate text-sm font-semibold text-ink">
+                          {lvl.title}
+                        </span>
+                      </div>
+                      <span className="mt-0.5 block text-[11px] leading-snug text-stone-500">
+                        {lvl.category === 'raga'
+                          ? 'Raga'
+                          : lvl.category === 'alankar'
+                            ? 'Alankars'
+                            : 'Basics'}{' '}
+                        · {lvl.exercises.length} exercises
+                      </span>
+                    </div>
+                  </button>
+                );
+              })}
+            </nav>
+          </div>
+        </aside>
+
+        {/* Right Main Studio Workspace */}
+        <section className="space-y-5">
+          {/* Level Header Banner */}
+          <div className="rounded-3xl border border-bamboo-300/40 bg-white/90 p-5 shadow-soft sm:p-6">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="rounded-full bg-saffron-100 px-3 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-saffron-700">
+                Level {currentLevel.number} · {currentLevel.category}
+              </span>
+              {currentLevel.ragaInfo && (
+                <span className="rounded-full bg-sand px-3 py-0.5 text-[11px] font-medium text-bamboo-700">
+                  Thaat: {currentLevel.ragaInfo.thaat} · {currentLevel.ragaInfo.timeOfDay}
+                </span>
+              )}
+            </div>
+            <h2 className="mt-2 font-display text-2xl font-semibold text-ink sm:text-3xl">
+              {currentLevel.title}
+            </h2>
+            <p className="mt-1 text-sm text-stone-600">{currentLevel.subtitle}</p>
+
+            {/* Workspace Tabs */}
+            <div className="mt-5 flex flex-wrap gap-2 border-t border-sand pt-4">
+              {[
+                { id: 'intro' as TabId, label: 'Intro & Fingering', icon: BookOpen },
+                { id: 'notes' as TabId, label: 'Note Practice', icon: Target },
+                { id: 'flow' as TabId, label: 'Alankars & Flow Tests', icon: Waves },
+              ].map((tab) => {
+                const Icon = tab.icon;
+                const active = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setActiveTab(tab.id)}
+                    className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition ${
+                      active
+                        ? 'bg-ink text-cream shadow-sm'
+                        : 'bg-cream text-stone-600 hover:bg-sand hover:text-ink'
+                    }`}
+                  >
+                    <Icon className="h-4 w-4" />
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* TAB 1: Intro & Fingering Cards */}
+          {activeTab === 'intro' && (
+            <div className="space-y-5">
+              <div className="rounded-2xl border border-sand bg-white/85 p-5 shadow-soft">
+                <h3 className="font-display text-lg font-semibold text-ink">Lesson Overview</h3>
+                <p className="mt-2 text-sm leading-relaxed text-stone-600">{currentLevel.intro}</p>
+
+                {currentLevel.ragaInfo && (
+                  <div className="mt-4 grid grid-cols-1 gap-3 rounded-xl border border-bamboo-300/40 bg-cream/70 p-4 sm:grid-cols-2">
+                    <div>
+                      <span className="text-[11px] font-semibold uppercase tracking-wider text-stone-400">
+                        Aroha (Ascent)
+                      </span>
+                      <p className="mt-0.5 font-display text-base font-medium text-ink">
+                        {formatSwaraSequence(currentLevel.ragaInfo.aroha)}
+                      </p>
+                    </div>
+                    <div>
+                      <span className="text-[11px] font-semibold uppercase tracking-wider text-stone-400">
+                        Avaroha (Descent)
+                      </span>
+                      <p className="mt-0.5 font-display text-base font-medium text-ink">
+                        {formatSwaraSequence(currentLevel.ragaInfo.avaroha)}
+                      </p>
+                    </div>
+                    <div className="sm:col-span-2">
+                      <span className="text-[11px] font-semibold uppercase tracking-wider text-stone-400">
+                        Pakad (Signature Phrase)
+                      </span>
+                      <p className="mt-0.5 font-display text-base font-medium text-saffron-700">
+                        {formatSwaraSequence(currentLevel.ragaInfo.pakad)}
+                      </p>
+                    </div>
+                    <div className="text-xs text-stone-600">
+                      <strong>Vadi:</strong> {currentLevel.ragaInfo.vadi} ·{' '}
+                      <strong>Samvadi:</strong> {currentLevel.ragaInfo.samvadi}
+                    </div>
+                    <div className="text-xs text-stone-600">
+                      <strong>Mood:</strong> {currentLevel.ragaInfo.mood}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              <div className="space-y-3">
+                <h3 className="font-display text-lg font-semibold text-ink">
+                  Swara Fingering Guide ({currentLevel.focusSwaras.length} notes)
+                </h3>
+                <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+                  {currentLevel.focusSwaras.map((swaraId) => (
+                    <BansuriDiagram
+                      key={swaraId}
+                      swaraId={swaraId}
+                      saHz={currentScale.saHz}
+                      compact
+                    />
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* TAB 2: Single-Note Mic Practice */}
+          {activeTab === 'notes' && (
+            <div className="space-y-4">
+              <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-sand bg-white/85 p-3 shadow-soft">
+                <span className="px-2 text-xs font-semibold uppercase tracking-wider text-stone-400">
+                  Select Swara:
+                </span>
+                {currentLevel.focusSwaras.map((swaraId) => {
+                  const swara = getSwara(swaraId);
+                  const count = progress.practicedSwaras[swaraId] ?? 0;
+                  const active = swaraId === selectedSwaraId;
+                  return (
+                    <button
+                      key={swaraId}
+                      type="button"
+                      onClick={() => {
+                        setSelectedSwaraId(swaraId);
+                        singleHoldAccumRef.current = 0;
+                        setSingleHoldProgress(0);
+                      }}
+                      className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-sm font-semibold transition ${
+                        active
+                          ? 'border-saffron-500 bg-saffron-50 text-saffron-700 shadow-sm'
+                          : 'border-sand bg-cream/60 text-stone-700 hover:border-bamboo-300'
+                      }`}
+                    >
+                      <span className="font-display text-base">{swara.label}</span>
+                      {count > 0 && (
+                        <span className="rounded-full bg-jade-100 px-1.5 py-0.5 font-mono text-[10px] text-jade-700">
+                          {count}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {singleJustMatched && (
+                <div className="flex items-center justify-center gap-2 rounded-xl border border-jade-500/40 bg-jade-50 px-4 py-2.5 text-sm font-semibold text-jade-700">
+                  <Sparkles className="h-4 w-4" />
+                  Spot on! {getSwara(selectedSwaraId).fullName} matched cleanly.
+                </div>
+              )}
+
+              <PitchMeter
+                listening={listening}
+                reading={reading}
+                targetSwaraId={selectedSwaraId}
+                toleranceCents={toleranceCents}
+                holdProgress={singleHoldProgress}
+                error={micError}
+                onToggleListen={toggleListen}
+              />
+
+              <BansuriDiagram swaraId={selectedSwaraId} saHz={currentScale.saHz} active />
+            </div>
+          )}
+
+          {/* TAB 3: Daily Exercises, Alankars & Continuous Flow Tests */}
+          {activeTab === 'flow' && (
+            <div className="space-y-4">
+              {/* Exercise picker cards */}
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                {currentLevel.exercises.map((ex) => {
+                  const isActive = ex.id === currentExercise.id;
+                  const record = progress.completedExercises[ex.id];
+                  return (
+                    <button
+                      key={ex.id}
+                      type="button"
+                      onClick={() => {
+                        setSelectedExerciseId(ex.id);
+                        setLastUnlockedLevelTitle(null);
+                      }}
+                      className={`rounded-2xl border p-3.5 text-left transition ${
+                        isActive
+                          ? 'border-saffron-500 bg-saffron-50/90 shadow-sm'
+                          : 'border-sand bg-white/80 hover:border-bamboo-300'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-sm font-semibold text-ink">{ex.title}</span>
+                        {record ? (
+                          <CheckCircle2 className="h-4 w-4 shrink-0 text-jade-600" />
+                        ) : ex.requiredForUnlock ? (
+                          <span className="shrink-0 rounded-full bg-saffron-100 px-2 py-0.5 text-[10px] font-semibold text-saffron-700">
+                            Unlock Test
+                          </span>
+                        ) : null}
+                      </div>
+                      <p className="mt-1 text-xs text-stone-500 line-clamp-1">
+                        {formatSwaraSequence(ex.sequence)}
+                      </p>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="rounded-3xl border border-bamboo-300/40 bg-white/95 p-5 shadow-soft">
+                <ContinuousFlowRunner
+                  exercise={currentExercise}
+                  saHz={currentScale.saHz}
+                  toleranceCents={toleranceCents}
+                  holdDurationMs={settings.holdDurationMs}
+                  listening={listening}
+                  reading={reading}
+                  micError={micError}
+                  onToggleListen={toggleListen}
+                  onComplete={handleFlowComplete}
+                  completedBestAccuracy={
+                    progress.completedExercises[currentExercise.id]?.bestAccuracy
+                  }
+                  unlockedLevelTitle={lastUnlockedLevelTitle}
+                />
+              </div>
+            </div>
+          )}
+        </section>
+      </main>
+
+      <SettingsDrawer
+        open={settingsOpen}
+        onClose={() => setSettingsOpen(false)}
+        settings={settings}
+        progress={progress}
+        onUpdateSettings={handleUpdateSettings}
+        onRestoreBackup={(restoredProgress, restoredSettings) => {
+          setProgress(restoredProgress);
+          setSettings(restoredSettings);
+        }}
+        onResetProgress={() => {
+          const fresh = resetProgress();
+          setProgress(fresh);
+          setSelectedLevelId(BANSURI_CURRICULUM[0].id);
+          setLastUnlockedLevelTitle(null);
+        }}
+      />
+    </div>
+  );
+}
+
+export default App;
