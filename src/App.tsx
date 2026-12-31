@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Award,
   BookOpen,
+  CalendarCheck,
   CheckCircle2,
   CircleDot,
   Flame,
@@ -24,6 +25,7 @@ import { PitchMeter } from './components/PitchMeter';
 import { SettingsDrawer } from './components/SettingsDrawer';
 import { SwarClarityView } from './components/SwarClarityView';
 import { TaalStudioView } from './components/TaalStudioView';
+import { TodayView } from './components/TodayView';
 import { TunerView } from './components/TunerView';
 import {
   formatSwaraLabel,
@@ -44,13 +46,15 @@ import {
   saveSettings,
 } from './storage/localStore';
 
-type ViewMode = 'lessons' | 'clarity' | 'taal' | 'sandbox' | 'tuner';
+type ViewMode = 'today' | 'lessons' | 'clarity' | 'taal' | 'sandbox' | 'tuner';
+type PathGroup = 'basics' | 'alankar' | 'raga';
 type TabId = 'intro' | 'notes' | 'flow';
 
 export function App() {
   const [settings, setSettings] = useState<AppSettings>(() => loadSettings());
   const [progress, setProgress] = useState<ProgressState>(() => loadProgress());
-  const [viewMode, setViewMode] = useState<ViewMode>('lessons');
+  const [viewMode, setViewMode] = useState<ViewMode>('today');
+  const [pathGroup, setPathGroup] = useState<PathGroup>('basics');
   const [selectedLevelId, setSelectedLevelId] = useState<string>(BANSURI_CURRICULUM[0].id);
   const [activeTab, setActiveTab] = useState<TabId>('intro');
   const [selectedSwaraId, setSelectedSwaraId] = useState<string>(
@@ -305,10 +309,11 @@ export function App() {
             {/* Primary studio nav pills */}
             <nav className="flex items-center rounded-full border border-bamboo-300/50 bg-sand/70 p-0.5">
               {[
-                { id: 'lessons' as ViewMode, label: 'Lessons', icon: GraduationCap },
+                { id: 'today' as ViewMode, label: 'Today', icon: CalendarCheck },
+                { id: 'lessons' as ViewMode, label: 'Path', icon: GraduationCap },
                 { id: 'clarity' as ViewMode, label: 'Swar Clarity', icon: Sparkles },
                 { id: 'taal' as ViewMode, label: 'Taal & Drone', icon: CircleDot },
-                { id: 'sandbox' as ViewMode, label: 'Digital Bansuri', icon: Music },
+                { id: 'sandbox' as ViewMode, label: 'Bansuri', icon: Music },
                 { id: 'tuner' as ViewMode, label: 'Tuner', icon: Gauge },
               ].map((nav) => {
                 const Icon = nav.icon;
@@ -411,7 +416,26 @@ export function App() {
       </header>
 
       {/* Main Content Layout */}
-      {viewMode === 'clarity' ? (
+      {viewMode === 'today' ? (
+        <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
+          <TodayView
+            progress={progress}
+            steadySecondsToday={steadySecondsToday}
+            scaleLabel={effectiveScaleLabel}
+            onContinueLesson={(lvlId) => {
+              const lvl = getLevelById(lvlId);
+              if (lvl) {
+                setPathGroup(lvl.category);
+                handleSelectLevel(lvl.id);
+              }
+              setViewMode('lessons');
+            }}
+            onOpenClarity={() => setViewMode('clarity')}
+            onOpenTaal={() => setViewMode('taal')}
+            onOpenTuner={() => setViewMode('tuner')}
+          />
+        </main>
+      ) : viewMode === 'clarity' ? (
         <main className="mx-auto max-w-5xl px-4 py-6 sm:px-6">
           <SwarClarityView
             saHz={effectiveSaHz}
@@ -481,8 +505,32 @@ export function App() {
               />
             </div>
 
-            <nav className="mt-4 space-y-2">
-              {BANSURI_CURRICULUM.map((lvl) => {
+            {/* Grouped Learning Path Tabs: Foundation | Alankars | Raags */}
+            <div className="mt-4 grid grid-cols-3 gap-1 rounded-xl bg-sand p-1 text-[11px] font-semibold">
+              {(
+                [
+                  { id: 'basics', label: 'Foundation' },
+                  { id: 'alankar', label: 'Alankars' },
+                  { id: 'raga', label: 'Raags' },
+                ] as { id: PathGroup; label: string }[]
+              ).map((grp) => (
+                <button
+                  key={grp.id}
+                  type="button"
+                  onClick={() => setPathGroup(grp.id)}
+                  className={`rounded-lg py-1.5 transition ${
+                    pathGroup === grp.id
+                      ? 'bg-ink text-cream shadow-sm'
+                      : 'text-stone-600 hover:text-ink'
+                  }`}
+                >
+                  {grp.label}
+                </button>
+              ))}
+            </div>
+
+            <nav className="mt-3 space-y-2">
+              {BANSURI_CURRICULUM.filter((lvl) => lvl.category === pathGroup).map((lvl) => {
                 const isUnlocked = progress.unlockedLevels.includes(lvl.id);
                 const isSelected = lvl.id === currentLevel.id;
                 const reqExercises = lvl.exercises.filter((e) => e.requiredForUnlock);

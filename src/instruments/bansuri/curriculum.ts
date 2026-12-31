@@ -4,8 +4,8 @@ export const BANSURI_CURRICULUM: LessonLevel[] = [
   {
     id: 'level-0a-ga',
     number: 1,
-    title: 'First Sound: Ga',
-    subtitle: 'Easiest first note — just 1 hole closed',
+    title: 'Your First Sound: Ga',
+    subtitle: 'Just 1 finger down — the easiest note on the flute',
     category: 'basics',
     intro:
       'Start simple! On a 6-hole bansuri, Shuddha Ga (G) only requires closing the top hole (hole 1). Rest the lip plate gently below your lower lip, roll slightly until a warm sound appears, and play 3 steady Ga breaths before moving on.',
@@ -25,8 +25,8 @@ export const BANSURI_CURRICULUM: LessonLevel[] = [
   {
     id: 'level-0b-re',
     number: 2,
-    title: 'Add Re & First Pairs',
-    subtitle: 'Close hole 2 and connect Ga with Re',
+    title: 'Add Re & First Connections',
+    subtitle: 'Use 2 fingers and move smoothly between Ga and Re',
     category: 'basics',
     intro:
       'Great work getting a clear Ga! Now gently lower your second finger to seal hole 2 for Shuddha Re (R). Keep your breath smooth and connect Ga → Re → Ga without moving your lips.',
@@ -64,7 +64,7 @@ export const BANSURI_CURRICULUM: LessonLevel[] = [
     id: 'level-0c-sa',
     number: 3,
     title: 'Home Note Sa & First Tune',
-    subtitle: 'Master the 3-hole seal and play your first phrases',
+    subtitle: 'Seal 3 holes and play your very first melody',
     category: 'basics',
     intro:
       'Now seal the top 3 holes firmly to play Shadja (Sa) — the home note of every raga. Once Sa feels warm and centered, connect Ga–Re–Sa and Sa–Re–Ga into your very first melodic tune!',
@@ -109,8 +109,8 @@ export const BANSURI_CURRICULUM: LessonLevel[] = [
   {
     id: 'level-1-basics',
     number: 4,
-    title: 'Add Ma & Pa (Sa–Pa)',
-    subtitle: 'Introduce half-hole Ma and complete the first 5 swaras',
+    title: 'Add Ma & Pa (Lower 5 Notes)',
+    subtitle: 'Learn half-hole Ma and connect Sa through Pa',
     category: 'basics',
     intro:
       'You already know Sa, Re, and Ga! Now add Shuddha Ma (half-opening hole 1) and Madhya Pa (all 6 holes closed with firmer breath). Connect all five swaras up and down in one smooth flow.',
@@ -155,8 +155,8 @@ export const BANSURI_CURRICULUM: LessonLevel[] = [
   {
     id: 'level-2-saptak',
     number: 5,
-    title: 'Full Saptak (Sa–Sa\')',
-    subtitle: 'Complete the octave with Dha, Ni, and Taar Sa',
+    title: 'Complete Octave (Sa–Sa\')',
+    subtitle: 'Add Dha, Ni, and high Sa\' with steady breath',
     category: 'basics',
     intro:
       'Now extend upward from Pa into the upper octave. Notice that Madhya Pa, Dha, Ni, and Taar Sa use firmer breath support with a narrower lip opening. Keep your shoulders relaxed and let the airspeed rise smoothly.',
@@ -217,8 +217,8 @@ export const BANSURI_CURRICULUM: LessonLevel[] = [
   {
     id: 'level-3-alankars',
     number: 6,
-    title: 'Alankars & Daily Exercises',
-    subtitle: 'Ornamental patterns with continuous flow tests for each',
+    title: 'Finger Patterns (Alankars)',
+    subtitle: '6 flowing patterns to build speed and smooth tone',
     category: 'alankar',
     intro:
       'Alankars (paltas) build finger agility, tone consistency, and intuition for Hindustani phrasing. Each alankar here has its own continuous flow test—complete them all to move into your first Raga!',
@@ -335,7 +335,7 @@ export const BANSURI_CURRICULUM: LessonLevel[] = [
     id: 'level-4-bhupali',
     number: 7,
     title: 'Raag Bhupali',
-    subtitle: 'Your first pentatonic evening raga (no Ma, no Ni)',
+    subtitle: 'Peaceful 5-note evening melody (no Ma or Ni)',
     category: 'raga',
     intro:
       'Raag Bhupali belongs to Kalyan thaat and uses only five pure notes: Sa, Re, Ga, Pa, and Dha. Skipping Ma and Ni gives it a serene, expansive, luminous mood—ideal for learning melodic raga flow on the bansuri.',
@@ -391,7 +391,7 @@ export const BANSURI_CURRICULUM: LessonLevel[] = [
     id: 'level-5-yaman',
     number: 8,
     title: 'Raag Yaman',
-    subtitle: 'Evening classic with Tivra Ma (open all holes!)',
+    subtitle: 'Classic twilight mood with open Tivra Ma',
     category: 'raga',
     intro:
       'Raag Yaman is one of the foundational ragas of Hindustani classical music. Its hallmark is Tivra Ma (M), played with all six holes open on the bansuri. Its Aroha traditionally starts from Mandra Ni (Ṇ) to create an unmistakable yearning quality.',
@@ -450,7 +450,7 @@ export const BANSURI_CURRICULUM: LessonLevel[] = [
     id: 'level-6-hamsadhwani',
     number: 9,
     title: 'Raag Hamsadhwani',
-    subtitle: 'Bright pentatonic joy (no Ma, no Dha)',
+    subtitle: 'Bright, joyful 5-note melody (no Ma or Dha)',
     category: 'raga',
     intro:
       'Originating in Carnatic music and beloved in Hindustani recitals, Raag Hamsadhwani uses five sparkling swaras: Sa, Re, Ga, Pa, and Ni. Its open intervals make it joyful, brisk, and wonderfully expressive on the bansuri.',
@@ -505,7 +505,7 @@ export const BANSURI_CURRICULUM: LessonLevel[] = [
     id: 'level-7-bhimpalasi',
     number: 10,
     title: 'Raag Bhimpalasi',
-    subtitle: 'Soulful afternoon raga with Komal Ga & Komal Ni',
+    subtitle: 'Soulful afternoon melody with soft Komal notes',
     category: 'raga',
     intro:
       'Raag Bhimpalasi introduces two essential half-hole swaras on the bansuri: Komal Ga (g) and Komal Ni (n). Play the half-holes softly and let Shuddha Ma shine as the Vadi (king note) of this tender afternoon melody.',
@@ -560,7 +560,7 @@ export const BANSURI_CURRICULUM: LessonLevel[] = [
     id: 'level-8-sarang',
     number: 11,
     title: 'Raag Brindavani Sarang',
-    subtitle: 'Crisp midday pentatonic classic (dual Ni)',
+    subtitle: 'Crisp midday melody switching between both Nis',
     category: 'raga',
     intro:
       'Brindavani Sarang skips both Ga and Dha, using Shuddha Ni (N) in Aroha and Komal Ni (n) in Avaroha. It evokes the crisp brilliance of midday sunshine and is a favorite for fast bansuri taans.',
