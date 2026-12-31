@@ -64,6 +64,16 @@ export function ContinuousFlowRunner({
   const holdAccumMsRef = useRef(0);
   const lastFrameRef = useRef<number | null>(null);
   const cooldownUntilRef = useRef(0);
+  const stripBtnRefs = useRef<Array<HTMLButtonElement | null>>([]);
+
+  // Keep the active note centered horizontally when in Compact Strip mode
+  useEffect(() => {
+    const targetIdx = playAlongIndex !== null ? playAlongIndex : currentIndex;
+    const btn = stripBtnRefs.current[targetIdx];
+    if (btn && displayMode === 'strip') {
+      btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+    }
+  }, [playAlongIndex, currentIndex, displayMode]);
 
   const stopPlayAlong = () => {
     if (playTimerRef.current !== null) {
@@ -462,6 +472,9 @@ export function ContinuousFlowRunner({
             return (
               <div key={`${swaraId}-${idx}`} className="flex shrink-0 items-center gap-2">
                 <button
+                  ref={(el) => {
+                    stripBtnRefs.current[idx] = el;
+                  }}
                   type="button"
                   onClick={() => {
                     if (!finished) {

@@ -40,7 +40,9 @@ export function NoteRollView({
   const barWidth = 96;
   const playheadPct = 24; // Playhead sits cleanly near the left quarter
 
-  const activeSwaraId = sequence[currentIndex];
+  // Anchor the golden playhead to whichever note is currently playing (Play Along) or expected (Mic)
+  const focusIndex = soundIndex !== null ? soundIndex : currentIndex;
+  const activeSwaraId = sequence[focusIndex];
   const activeLabel = activeSwaraId ? formatSwaraLabel(activeSwaraId, scriptMode, saHz) : '';
 
   return (
@@ -76,7 +78,7 @@ export function NoteRollView({
         <div className="flex max-w-[340px] flex-wrap items-center gap-1">
           {sequence.map((_, idx) => {
             const done = completedIndices.includes(idx);
-            const isCurr = idx === currentIndex;
+            const isCurr = idx === focusIndex;
             return (
               <span
                 key={idx}
@@ -137,10 +139,10 @@ export function NoteRollView({
             const rowIdx = uniqueRows.indexOf(swaraId);
             if (rowIdx < 0) return null;
             const y = rowIdx * rowHeight + 12 + (rowHeight - 24) / 2;
-            const delta = idx - currentIndex;
             const isDone = completedIndices.includes(idx);
-            const isCurr = idx === currentIndex;
+            const isCurr = idx === focusIndex;
             const isSounding = soundIndex === idx;
+            const delta = idx - focusIndex;
 
             // Hide bars far off screen for smooth rendering
             if (delta < -3 || delta > 8) return null;
