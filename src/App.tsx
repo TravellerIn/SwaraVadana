@@ -10,11 +10,13 @@ import {
   GraduationCap,
   History,
   Lock,
+  Moon,
   Music,
   Music2,
   Radio,
   Settings,
   Sparkles,
+  Sun,
   Target,
   Waves,
 } from 'lucide-react';
@@ -117,6 +119,11 @@ export function App() {
       allowedSwaras: undefined,
     };
   }, [effectiveSaHz]);
+
+  // Apply selected theme to document root for instant CSS variable switching
+  useEffect(() => {
+    document.documentElement.dataset.theme = settings.theme ?? 'serene';
+  }, [settings.theme]);
 
   // Keep Tanpura / Surpeti synced with settings
   useEffect(() => {
@@ -447,6 +454,28 @@ export function App() {
                 <span className="opacity-50">·</span>
                 <span>{progress.streakDays}d</span>
               </div>
+
+              <button
+                type="button"
+                onClick={() =>
+                  handleUpdateSettings({
+                    theme: (settings.theme ?? 'serene') === 'midnight' ? 'serene' : 'midnight',
+                  })
+                }
+                className="rounded-full border border-stone-200/80 bg-white/85 p-2 text-ink shadow-sm transition hover:bg-sand"
+                aria-label="Toggle dark mode"
+                title={
+                  (settings.theme ?? 'serene') === 'midnight'
+                    ? 'Switch to Serene Light mode'
+                    : 'Switch to Midnight Dark mode'
+                }
+              >
+                {(settings.theme ?? 'serene') === 'midnight' ? (
+                  <Sun className="h-4 w-4 text-teal-300" />
+                ) : (
+                  <Moon className="h-4 w-4" />
+                )}
+              </button>
 
               <button
                 type="button"

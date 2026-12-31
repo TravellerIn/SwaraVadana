@@ -10,6 +10,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   instrument: 'bansuri',
   scaleId: DEFAULT_SCALE_ID,
   scriptMode: 'sargam',
+  theme: 'serene',
   tolerancePreset: 'beginner',
   holdDurationMs: 280,
   droneEnabled: false,

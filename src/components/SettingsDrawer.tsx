@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { CloudDownload, CloudUpload, Download, RotateCcw, Upload, X } from 'lucide-react';
-import { AppSettings, ProgressState, TolerancePreset } from '../core/types';
+import { AppSettings, ProgressState, ThemeId, TolerancePreset } from '../core/types';
 import { TOLERANCE_CENTS } from '../core/swara';
 import { BANSURI_SCALES } from '../instruments/bansuri/scales';
 import {
@@ -122,6 +122,37 @@ export function SettingsDrawer({
         </div>
 
         <div className="flex-1 space-y-6 overflow-y-auto px-6 py-5">
+          {/* Theme Picker */}
+          <section>
+            <span className="text-xs font-semibold uppercase tracking-wider text-stone-500">
+              Appearance &amp; Theme
+            </span>
+            <div className="mt-2 grid grid-cols-2 gap-2">
+              {(
+                [
+                  { id: 'serene', label: 'Serene Aqua', swatch: 'from-teal-200 via-sky-100 to-indigo-100' },
+                  { id: 'midnight', label: 'Midnight (Dark)', swatch: 'from-slate-900 via-teal-950 to-indigo-950' },
+                  { id: 'lotus', label: 'Lotus Mist', swatch: 'from-pink-100 via-purple-100 to-sky-100' },
+                  { id: 'forest', label: 'Forest Sage', swatch: 'from-emerald-200 via-teal-100 to-green-100' },
+                ] as { id: ThemeId; label: string; swatch: string }[]
+              ).map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => onUpdateSettings({ theme: t.id })}
+                  className={`flex items-center gap-2.5 rounded-xl border p-2.5 text-left transition ${
+                    (settings.theme ?? 'serene') === t.id
+                      ? 'border-teal-500 bg-teal-50/80 text-teal-800 shadow-sm'
+                      : 'border-sand bg-white text-stone-600 hover:border-teal-300'
+                  }`}
+                >
+                  <span className={`h-6 w-6 shrink-0 rounded-full bg-gradient-to-br ${t.swatch} ring-1 ring-black/10`} />
+                  <span className="text-xs font-semibold">{t.label}</span>
+                </button>
+              ))}
+            </div>
+          </section>
+
           {/* Base Scale */}
           <section>
             <label className="text-xs font-semibold uppercase tracking-wider text-stone-500">

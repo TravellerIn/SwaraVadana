@@ -96,12 +96,15 @@ export type ScriptMode = 'sargam' | 'devanagari' | 'western';
 
 export type DroneMode = 'tanpura' | 'surpeti';
 
+export type ThemeId = 'serene' | 'midnight' | 'lotus' | 'forest';
+
 export interface AppSettings {
   instrument: InstrumentId;
   scaleId: string;
   /** Optional user-calibrated tonic frequency (overrides scaleId when set) */
   customSaHz?: number | null;
   scriptMode: ScriptMode;
+  theme?: ThemeId;
   tolerancePreset: TolerancePreset;
   /** Hold duration in ms required to mark a note correct */
   holdDurationMs: number;
