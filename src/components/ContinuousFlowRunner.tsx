@@ -410,6 +410,29 @@ export function ContinuousFlowRunner({
         </div>
       </div>
 
+      {/* Live Pitch Meter — sits right next to the Note Roll & 4-round tracker */}
+      {!finished && (
+        <>
+          {isPlayingAlong && listening && (
+            <div className="rounded-xl border border-saffron-300/60 bg-saffron-50 px-3.5 py-2 text-xs font-medium text-saffron-800">
+              Mic evaluation is paused while Play Along is playing so speaker audio won&apos;t auto-complete notes. Stop Guide to resume scoring.
+            </div>
+          )}
+
+          <PitchMeter
+            listening={listening && !isPlayingAlong}
+            reading={isPlayingAlong ? null : reading}
+            targetSwaraId={targetSwaraId}
+            saHz={saHz}
+            scriptMode={scriptMode}
+            toleranceCents={toleranceCents}
+            holdProgress={holdProgress}
+            error={micError}
+            onToggleListen={onToggleListen}
+          />
+        </>
+      )}
+
       {/* View Mode Switcher: Note Roll (Piano Roll) vs Compact Strip */}
       <div className="flex items-center justify-end gap-1 text-[11px] font-semibold">
         <span className="mr-1 text-stone-400">View:</span>
@@ -576,24 +599,6 @@ export function ContinuousFlowRunner({
         </div>
       ) : (
         <>
-          {isPlayingAlong && listening && (
-            <div className="rounded-xl border border-saffron-300/60 bg-saffron-50 px-3.5 py-2 text-xs font-medium text-saffron-800">
-              Mic evaluation is paused while Play Along is playing so speaker audio won&apos;t auto-complete notes. Stop Guide to resume scoring.
-            </div>
-          )}
-
-          <PitchMeter
-            listening={listening && !isPlayingAlong}
-            reading={isPlayingAlong ? null : reading}
-            targetSwaraId={targetSwaraId}
-            saHz={saHz}
-            scriptMode={scriptMode}
-            toleranceCents={toleranceCents}
-            holdProgress={holdProgress}
-            error={micError}
-            onToggleListen={onToggleListen}
-          />
-
           {targetSwaraId && (
             <BansuriDiagram
               swaraId={targetSwaraId}
