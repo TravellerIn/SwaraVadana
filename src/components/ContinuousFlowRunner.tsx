@@ -66,7 +66,7 @@ export function ContinuousFlowRunner({
   const lastFrameRef = useRef<number | null>(null);
   const cooldownUntilRef = useRef(0);
   const needsReleaseRef = useRef(false);
-  const releaseAccumMsRef = useRef(0);
+  const silenceStartMsRef = useRef<number | null>(null);
   const stripBtnRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   // Keep the active note centered horizontally when in Compact Strip mode
@@ -106,7 +106,7 @@ export function ContinuousFlowRunner({
     lastFrameRef.current = null;
     cooldownUntilRef.current = 0;
     needsReleaseRef.current = false;
-    releaseAccumMsRef.current = 0;
+    silenceStartMsRef.current = null;
   }, [exercise.id]);
 
   // Clean up timer on unmount
@@ -146,19 +146,30 @@ export function ContinuousFlowRunner({
       Math.abs(reading?.centsOff ?? 999) <= toleranceCents;
 
     // For repeated identical notes (e.g. Ga -> Ga -> Ga or round wrap Ga -> Ga),
-    // require a brief breath / re-articulation before counting the next hit!
+    // require a real pause / silence (>= 320ms wall-clock) before accepting the next fresh note.
     if (needsReleaseRef.current) {
-      if (!isExactMatch) {
-        releaseAccumMsRef.current += dt;
-        if (releaseAccumMsRef.current >= 110) {
+      if (!reading || reading.closestSwara?.id !== targetSwaraId) {
+        if (silenceStartMsRef.current === null) {
+          silenceStartMsRef.current = now;
+        }
+        if (now - silenceStartMsRef.current >= 320) {
           needsReleaseRef.current = false;
-          releaseAccumMsRef.current = 0;
+          silenceStartMsRef.current = null;
           setAwaitingRelease(false);
         }
       } else {
-        releaseAccumMsRef.current = 0;
+        // Still hearing the same note continuously — check wall-clock silence wasn't already satisfied
+        if (silenceStartMsRef.current !== null && now - silenceStartMsRef.current >= 320) {
+          needsReleaseRef.current = false;
+          silenceStartMsRef.current = null;
+          setAwaitingRelease(false);
+        } else {
+          // Continuous hold (no real pause yet) — keep waiting!
+          silenceStartMsRef.current = null;
+          return;
+        }
       }
-      return;
+      if (needsReleaseRef.current) return;
     }
 
     if (isExactMatch) {
@@ -192,7 +203,7 @@ export function ContinuousFlowRunner({
             const wrapSwaraId = exercise.sequence[0];
             if (wrapSwaraId === targetSwaraId) {
               needsReleaseRef.current = true;
-              releaseAccumMsRef.current = 0;
+              silenceStartMsRef.current = null;
               setAwaitingRelease(true);
             }
             setCompletedReps(nextReps);
@@ -204,7 +215,7 @@ export function ContinuousFlowRunner({
           const nextSwaraId = exercise.sequence[nextIndex];
           if (nextSwaraId === targetSwaraId) {
             needsReleaseRef.current = true;
-            releaseAccumMsRef.current = 0;
+            silenceStartMsRef.current = null;
             setAwaitingRelease(true);
           }
           setCurrentIndex(nextIndex);
@@ -251,14 +262,14 @@ export function ContinuousFlowRunner({
     holdAccumMsRef.current = 0;
     cooldownUntilRef.current = 0;
     needsReleaseRef.current = false;
-    releaseAccumMsRef.current = 0;
+    silenceStartMsRef.current = null;
   };
 
   const handleSkipCurrent = () => {
     if (finished) return;
     holdAccumMsRef.current = 0;
     needsReleaseRef.current = false;
-    releaseAccumMsRef.current = 0;
+    silenceStartMsRef.current = null;
     setAwaitingRelease(false);
     setHoldProgress(0);
     setCompletedIndices((prev) => (prev.includes(currentIndex) ? prev : [...prev, currentIndex]));
@@ -287,7 +298,7 @@ export function ContinuousFlowRunner({
     }
     holdAccumMsRef.current = 0;
     needsReleaseRef.current = false;
-    releaseAccumMsRef.current = 0;
+    silenceStartMsRef.current = null;
     setAwaitingRelease(false);
     setHoldProgress(0);
     setIsPlayingAlong(true);
@@ -476,8 +487,8 @@ export function ContinuousFlowRunner({
 
           {awaitingRelease && !isPlayingAlong && targetSwaraId && (
             <div className="rounded-xl border border-teal-300/60 bg-teal-50 px-3.5 py-2 text-center text-xs font-semibold text-teal-800">
-              Nice! Take a quick breath / re-tongue, then play the next{' '}
-              {formatSwaraLabel(targetSwaraId, scriptMode, saHz)}.
+              Matched! Stop blowing for a moment, then play the next{' '}
+              {formatSwaraLabel(targetSwaraId, scriptMode, saHz)} fresh.
             </div>
           )}
         </>
