@@ -26,6 +26,7 @@ import { FEATURES } from './config/features';
 import { BansuriDiagram } from './components/BansuriDiagram';
 import { ContinuousFlowRunner } from './components/ContinuousFlowRunner';
 import { DigitalBansuriView } from './components/DigitalBansuriView';
+import { DroneQuickToggle } from './components/DroneQuickToggle';
 import { GuitarStudioView } from './components/GuitarStudioView';
 import { HistoryView } from './components/HistoryView';
 import { PitchMeter } from './components/PitchMeter';
@@ -582,7 +583,13 @@ export function App() {
           />
         </main>
       ) : viewMode === 'clarity' ? (
-        <main className="mx-auto max-w-5xl px-4 py-6 sm:px-6">
+        <main className="mx-auto max-w-5xl space-y-4 px-4 py-6 sm:px-6">
+          <DroneQuickToggle
+            enabled={settings.droneEnabled}
+            mode={settings.droneMode}
+            onToggleEnabled={() => handleUpdateSettings({ droneEnabled: !settings.droneEnabled })}
+            onChangeMode={(mode) => handleUpdateSettings({ droneMode: mode })}
+          />
           <SwarClarityView
             saHz={effectiveSaHz}
             scriptMode={settings.scriptMode}
@@ -617,7 +624,13 @@ export function App() {
           <HistoryView progress={progress} />
         </main>
       ) : viewMode === 'tuner' ? (
-        <main className="mx-auto max-w-4xl px-4 py-6 sm:px-6">
+        <main className="mx-auto max-w-4xl space-y-4 px-4 py-6 sm:px-6">
+          <DroneQuickToggle
+            enabled={settings.droneEnabled}
+            mode={settings.droneMode}
+            onToggleEnabled={() => handleUpdateSettings({ droneEnabled: !settings.droneEnabled })}
+            onChangeMode={(mode) => handleUpdateSettings({ droneMode: mode })}
+          />
           <TunerView
             saHz={effectiveSaHz}
             scaleLabel={effectiveScaleLabel}
@@ -895,6 +908,14 @@ export function App() {
           {/* TAB 2: Single-Note Mic Practice */}
           {activeTab === 'notes' && (
             <div className="space-y-4">
+              <DroneQuickToggle
+                enabled={settings.droneEnabled}
+                mode={settings.droneMode}
+                onToggleEnabled={() =>
+                  handleUpdateSettings({ droneEnabled: !settings.droneEnabled })
+                }
+                onChangeMode={(mode) => handleUpdateSettings({ droneMode: mode })}
+              />
               <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-sand bg-white/85 p-3 shadow-soft">
                 <span className="px-2 text-xs font-semibold uppercase tracking-wider text-stone-400">
                   Select Swara:
@@ -1002,7 +1023,15 @@ export function App() {
                 })}
               </div>
 
-              <div className="rounded-3xl border border-bamboo-300/40 bg-white/95 p-5 shadow-soft">
+              <div className="space-y-4 rounded-3xl border border-bamboo-300/40 bg-white/95 p-5 shadow-soft">
+                <DroneQuickToggle
+                  enabled={settings.droneEnabled}
+                  mode={settings.droneMode}
+                  onToggleEnabled={() =>
+                    handleUpdateSettings({ droneEnabled: !settings.droneEnabled })
+                  }
+                  onChangeMode={(mode) => handleUpdateSettings({ droneMode: mode })}
+                />
                 <ContinuousFlowRunner
                   exercise={currentExercise}
                   saHz={effectiveSaHz}
