@@ -43,6 +43,7 @@ export function ContinuousFlowRunner({
   const [completedReps, setCompletedReps] = useState(0);
   const [displayMode, setDisplayMode] = useState<'roll' | 'strip'>('roll');
   const [holdProgress, setHoldProgress] = useState(0);
+  const [awaitingRelease, setAwaitingRelease] = useState(false);
   const [finished, setFinished] = useState(false);
   const [startedAt, setStartedAt] = useState<number | null>(null);
   const [elapsedSec, setElapsedSec] = useState(0);
@@ -64,6 +65,8 @@ export function ContinuousFlowRunner({
   const holdAccumMsRef = useRef(0);
   const lastFrameRef = useRef<number | null>(null);
   const cooldownUntilRef = useRef(0);
+  const needsReleaseRef = useRef(false);
+  const releaseAccumMsRef = useRef(0);
   const stripBtnRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   // Keep the active note centered horizontally when in Compact Strip mode
@@ -93,6 +96,7 @@ export function ContinuousFlowRunner({
     setTargetReps(exercise.sequence.length <= 5 ? 4 : 1);
     setCompletedReps(0);
     setHoldProgress(0);
+    setAwaitingRelease(false);
     setFinished(false);
     setStartedAt(null);
     setElapsedSec(0);
@@ -101,6 +105,8 @@ export function ContinuousFlowRunner({
     holdAccumMsRef.current = 0;
     lastFrameRef.current = null;
     cooldownUntilRef.current = 0;
+    needsReleaseRef.current = false;
+    releaseAccumMsRef.current = 0;
   }, [exercise.id]);
 
   // Clean up timer on unmount
@@ -139,6 +145,22 @@ export function ContinuousFlowRunner({
       reading?.closestSwara?.id === targetSwaraId &&
       Math.abs(reading?.centsOff ?? 999) <= toleranceCents;
 
+    // For repeated identical notes (e.g. Ga -> Ga -> Ga or round wrap Ga -> Ga),
+    // require a brief breath / re-articulation before counting the next hit!
+    if (needsReleaseRef.current) {
+      if (!isExactMatch) {
+        releaseAccumMsRef.current += dt;
+        if (releaseAccumMsRef.current >= 110) {
+          needsReleaseRef.current = false;
+          releaseAccumMsRef.current = 0;
+          setAwaitingRelease(false);
+        }
+      } else {
+        releaseAccumMsRef.current = 0;
+      }
+      return;
+    }
+
     if (isExactMatch) {
       holdAccumMsRef.current += dt;
       setInTuneTicks((t) => t + 1);
@@ -148,7 +170,7 @@ export function ContinuousFlowRunner({
       if (holdAccumMsRef.current >= holdDurationMs) {
         holdAccumMsRef.current = 0;
         setHoldProgress(0);
-        cooldownUntilRef.current = now + 220;
+        cooldownUntilRef.current = now + 180;
 
         setCompletedIndices((prev) =>
           prev.includes(currentIndex) ? prev : [...prev, currentIndex]
@@ -167,12 +189,24 @@ export function ContinuousFlowRunner({
             onComplete(acc, Number(totalSec.toFixed(1)), targetReps);
           } else {
             // Advance seamlessly into the next repetition round!
+            const wrapSwaraId = exercise.sequence[0];
+            if (wrapSwaraId === targetSwaraId) {
+              needsReleaseRef.current = true;
+              releaseAccumMsRef.current = 0;
+              setAwaitingRelease(true);
+            }
             setCompletedReps(nextReps);
             setCurrentIndex(0);
             setCompletedIndices([]);
-            cooldownUntilRef.current = now + 420;
+            cooldownUntilRef.current = now + 260;
           }
         } else {
+          const nextSwaraId = exercise.sequence[nextIndex];
+          if (nextSwaraId === targetSwaraId) {
+            needsReleaseRef.current = true;
+            releaseAccumMsRef.current = 0;
+            setAwaitingRelease(true);
+          }
           setCurrentIndex(nextIndex);
         }
       }
@@ -208,6 +242,7 @@ export function ContinuousFlowRunner({
     setCompletedIndices([]);
     setCompletedReps(0);
     setHoldProgress(0);
+    setAwaitingRelease(false);
     setFinished(false);
     setStartedAt(null);
     setElapsedSec(0);
@@ -215,11 +250,16 @@ export function ContinuousFlowRunner({
     setInTuneTicks(0);
     holdAccumMsRef.current = 0;
     cooldownUntilRef.current = 0;
+    needsReleaseRef.current = false;
+    releaseAccumMsRef.current = 0;
   };
 
   const handleSkipCurrent = () => {
     if (finished) return;
     holdAccumMsRef.current = 0;
+    needsReleaseRef.current = false;
+    releaseAccumMsRef.current = 0;
+    setAwaitingRelease(false);
     setHoldProgress(0);
     setCompletedIndices((prev) => (prev.includes(currentIndex) ? prev : [...prev, currentIndex]));
     if (currentIndex + 1 >= exercise.sequence.length) {
@@ -246,6 +286,9 @@ export function ContinuousFlowRunner({
       return;
     }
     holdAccumMsRef.current = 0;
+    needsReleaseRef.current = false;
+    releaseAccumMsRef.current = 0;
+    setAwaitingRelease(false);
     setHoldProgress(0);
     setIsPlayingAlong(true);
     playIdxRef.current = 0;
@@ -430,6 +473,13 @@ export function ContinuousFlowRunner({
             error={micError}
             onToggleListen={onToggleListen}
           />
+
+          {awaitingRelease && !isPlayingAlong && targetSwaraId && (
+            <div className="rounded-xl border border-teal-300/60 bg-teal-50 px-3.5 py-2 text-center text-xs font-semibold text-teal-800">
+              Nice! Take a quick breath / re-tongue, then play the next{' '}
+              {formatSwaraLabel(targetSwaraId, scriptMode, saHz)}.
+            </div>
+          )}
         </>
       )}
 
